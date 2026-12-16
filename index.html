@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="si">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Tuition Class Management System">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <style>
+:root{--ink:#172033;--muted:#778197;--line:#e8ebf2;--bg:#f5f7fb;--panel:#fff;--nav:#111a2d;--nav2:#1b2740;--primary:#4f63de;--primary2:#7182f3;--teal:#19a99a;--green:#14966c;--red:#d95368;--amber:#d99434;--shadow:0 12px 35px rgba(26,37,67,.07);--radius:17px;font-family:Inter,'Noto Sans Sinhala','Iskoola Pota',sans-serif;color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-size:14px}button,input,select,textarea{font:inherit}button{cursor:pointer} .hidden{display:none!important}.muted{color:var(--muted)}.required{color:var(--red)}
+.login-shell{min-height:100vh;display:grid;grid-template-columns:minmax(360px,1fr) minmax(420px, .95fr);background:#fff}.login-art{position:relative;overflow:hidden;background:radial-gradient(circle at 80% 12%,#344b86 0,#1b2c51 35%,#10192c 75%);color:#fff;padding:46px 7vw;display:flex;flex-direction:column;justify-content:space-between}.brand-mark{height:48px;width:48px;border-radius:15px;background:linear-gradient(145deg,#8794ff,#4d61de);display:grid;place-items:center;font-weight:800;color:#fff;letter-spacing:-1px;box-shadow:0 8px 20px #4659cf55}.login-art-copy{position:relative;z-index:1;max-width:570px;margin:4vh 0}.eyebrow{font-size:10px;letter-spacing:2px;font-weight:800;color:var(--primary);margin:0 0 12px}.login-art .eyebrow{color:#9caaff}.login-art h1{font-size:clamp(34px,4vw,56px);line-height:1.45;letter-spacing:-1.8px;margin:0 0 18px;font-family:'Noto Sans Sinhala',sans-serif}.login-art h1 span{color:#aab6ff}.login-art-copy>p:last-child{color:#c0cce0;line-height:1.9;max-width:420px}.login-footer{color:#8491ae;letter-spacing:1.7px;font-size:10px}.art-orbit{position:absolute;border:1px solid #8ea0ff25;border-radius:50%;pointer-events:none}.orbit-one{height:520px;width:520px;right:-140px;top:12%}.orbit-two{height:720px;width:720px;right:-245px;top:-5%}.login-panel{display:grid;place-items:center;padding:40px}.login-box{width:min(100%,420px)}.login-box h2{margin:0 0 8px;font-size:25px;font-family:'Noto Sans Sinhala',sans-serif}.login-box>.muted{margin:0 0 28px}.form-stack{display:grid;gap:16px}.form-stack label,.field label{display:grid;gap:7px;font-weight:600;font-size:12px;color:#4a5368}.form-stack input,.field input,.field select,.field textarea,.search-input,.toolbar select{width:100%;border:1px solid #e1e5ee;background:#fff;border-radius:10px;padding:12px 13px;outline:none;color:var(--ink);transition:.2s}.form-stack input:focus,.field input:focus,.field select:focus,.field textarea:focus,.search-input:focus{border-color:#8a98f5;box-shadow:0 0 0 3px #7383ef19}.form-stack input{height:47px}.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:.18s}.btn:hover{transform:translateY(-1px);filter:brightness(1.03)}.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}.btn-primary{background:var(--primary);color:white;box-shadow:0 7px 15px #4f63de30}.btn-primary span{font-size:20px}.btn-wide{width:100%;height:48px;margin-top:4px}.btn-soft{background:#edf0ff;color:#4b5bc3}.btn-light{background:#f2f4f9;color:#48536a}.btn-danger{background:#fff0f2;color:#c84155}.btn-outline{background:#fff;border:1px solid var(--line);color:#4a5368}.btn-install{background:#e9edff;color:#4054c8;padding:9px 12px}.form-message{min-height:20px;color:var(--red);font-size:12px}.login-note{border-top:1px solid var(--line);padding-top:17px;color:#8992a4;font-size:11px;display:flex;gap:8px;align-items:center}.status-dot{height:7px;width:7px;background:#19b58d;border-radius:50%;box-shadow:0 0 0 4px #19b58d1c}.mobile-brand{display:none}
+.app-shell{min-height:100vh}.sidebar{width:258px;background:var(--nav);color:#d9e0f0;position:fixed;inset:0 auto 0 0;padding:24px 15px 18px;display:flex;flex-direction:column;z-index:30}.sidebar-brand{display:flex;align-items:center;gap:12px;padding:2px 10px 30px}.sidebar-brand strong{font-size:14px;display:block;color:#fff;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sidebar-brand small{font-size:9px;letter-spacing:1.4px;color:#8795b2;display:block;margin-top:4px}.sidebar-brand .brand-mark{height:42px;width:42px;border-radius:13px;font-size:13px;flex:none}.nav-caption{font-size:9px;letter-spacing:1.8px;color:#7583a3;font-weight:800;padding:0 13px 12px}.main-nav{display:grid;gap:4px;overflow:auto;padding-bottom:14px}.nav-link{height:43px;border:0;background:transparent;color:#9aa7c1;border-radius:10px;text-align:left;padding:0 13px;display:flex;align-items:center;gap:13px;font-size:12px;font-weight:600;width:100%;white-space:nowrap}.nav-link:hover{background:#ffffff0c;color:#fff}.nav-link.active{background:linear-gradient(100deg,#5367e6,#6676ea);color:white;box-shadow:0 7px 14px #0002}.nav-icon{font-size:17px;width:18px;text-align:center;color:inherit}.sidebar-bottom{margin-top:auto}.sidebar-help{background:#1c2943;border:1px solid #2a3754;border-radius:12px;padding:13px 10px;display:flex;align-items:center;gap:9px;margin:15px 4px}.help-bubble{height:25px;width:25px;display:grid;place-items:center;border-radius:50%;background:#34446b;color:#c4cdff;font-weight:800}.sidebar-help strong{font-size:11px;display:block}.sidebar-help small{font-size:9px;color:#8998b5}.logout-link{border:0;background:none;color:#96a3bd;font-size:12px;padding:10px 13px}.main-area{margin-left:258px;min-height:100vh}.topbar{height:86px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:20}.topbar-left{display:flex;align-items:center;gap:12px}.top-eyebrow{margin:0 0 5px;color:#99a1b3;font-weight:800;font-size:9px;letter-spacing:1.5px}.topbar h1{font-size:21px;margin:0;font-family:'Noto Sans Sinhala',sans-serif}.topbar-right{display:flex;align-items:center;gap:18px}.connection-pill{display:flex;align-items:center;gap:7px;background:#effaf5;color:#16825f;border-radius:30px;padding:7px 11px;font-size:10px}.connection-pill span{height:6px;width:6px;border-radius:50%;background:#19ad7d}.connection-pill.offline{background:#fff4e8;color:#b97925}.connection-pill.offline span{background:#d99434}.user-chip{display:flex;align-items:center;gap:9px;border-left:1px solid var(--line);padding-left:16px}.user-chip strong{font-size:11px;display:block}.user-chip small{font-size:10px;color:#8a93a4}.avatar{height:34px;width:34px;border-radius:50%;display:grid;place-items:center;background:#e9edff;color:#4f63de;font-weight:800}.page-content{padding:27px 34px 50px;max-width:1600px;margin:0 auto}.mobile-only{display:none}.sync-banner{margin:12px 34px 0;padding:9px 13px;background:#fff7e9;border:1px solid #f7dfb6;color:#95651e;border-radius:9px;font-size:11px}.transport-frame{position:absolute;width:0;height:0;border:0;visibility:hidden}
+.page-title-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}.page-title-row h2{font-family:'Noto Sans Sinhala',sans-serif;font-size:19px;margin:0 0 5px}.page-title-row p{margin:0;color:var(--muted);font-size:11px}.action-row{display:flex;gap:8px;flex-wrap:wrap}.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:20px}.stat-card,.panel,.table-card,.chart-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.stat-card{padding:18px 19px;position:relative;overflow:hidden}.stat-top{display:flex;align-items:center;justify-content:space-between;color:#7c879b;font-size:11px;font-weight:600}.stat-icon{height:36px;width:36px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:#eef0ff;color:#596be0}.stat-value{font-size:27px;font-weight:800;letter-spacing:-1px;margin:13px 0 5px}.stat-foot{font-size:10px;color:#9aa3b3}.stat-foot .positive{color:var(--green)}.dashboard-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:16px}.panel,.chart-card{padding:19px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.panel-head h3{font-family:'Noto Sans Sinhala',sans-serif;font-size:14px;margin:0}.panel-head p{font-size:10px;color:var(--muted);margin:5px 0 0}.text-link{border:0;background:transparent;color:var(--primary);font-weight:700;font-size:10px}.activity-list{display:grid;gap:12px}.activity-item{display:flex;align-items:center;gap:11px}.activity-bubble{height:34px;width:34px;flex:none;border-radius:10px;background:#edf0ff;color:#5769dc;display:grid;place-items:center}.activity-text{min-width:0;flex:1}.activity-text strong{font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.activity-text small{color:#929bad;font-size:9px}.activity-amount{font-size:11px;font-weight:700}.mini-chart{height:210px;width:100%}.chart-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;color:#8892a4;font-size:10px}.legend-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}.table-card{overflow:hidden}.table-toolbar{padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}.table-toolbar h3{font-size:13px;margin:0}.toolbar{display:flex;align-items:center;gap:8px}.search-input{width:235px;padding:9px 11px;font-size:11px}.toolbar select{width:auto;padding:9px 11px;font-size:11px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;background:#fafbfe;color:#929bad;font-size:9px;letter-spacing:.5px;text-transform:uppercase;padding:12px 17px;font-weight:800}td{padding:13px 17px;border-top:1px solid #f0f2f7;font-size:11px;color:#536078}td strong{color:#263249;font-weight:700}.person-cell{display:flex;align-items:center;gap:9px}.person-avatar{height:29px;width:29px;border-radius:9px;background:#edf0ff;color:#4f63de;display:grid;place-items:center;font-weight:800;font-size:10px}.sub-cell{display:block;color:#98a1b1;font-size:9px;margin-top:3px}.badge{display:inline-flex;padding:5px 8px;border-radius:30px;font-size:9px;font-weight:700}.badge-success{background:#eaf8f1;color:#16845e}.badge-warning{background:#fff5e8;color:#b97a24}.badge-danger{background:#fff0f2;color:#c64a5d}.badge-neutral{background:#f0f2f6;color:#788397}.table-actions{display:flex;gap:5px}.table-actions button{height:27px;width:28px;border:1px solid #edf0f5;border-radius:7px;background:#fff;color:#7e899b;font-size:12px}.table-actions button:hover{border-color:#cbd2fb;color:var(--primary)}.empty-state{text-align:center;padding:36px 15px;color:#98a1b1;font-size:11px}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:11px}.field input,.field select,.field textarea{padding:10px 11px;font-size:11px}.field textarea{min-height:75px;resize:vertical}.field-hint{font-size:9px;color:#9aa2b0}.modal-backdrop{position:fixed;inset:0;background:#111a2dcc;display:grid;place-items:center;padding:18px;z-index:100;overflow:auto}.modal-card{width:min(100%,680px);max-height:92vh;overflow:auto;background:#fff;border-radius:17px;box-shadow:0 20px 70px #0c153344}.modal-head{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.modal-head h3{font-family:'Noto Sans Sinhala',sans-serif;font-size:16px;margin:0}.modal-close{border:0;background:#f1f3f8;height:30px;width:30px;border-radius:9px;color:#667087}.modal-body{padding:21px 22px}.modal-foot{border-top:1px solid var(--line);padding:15px 22px;display:flex;justify-content:flex-end;gap:8px}.modal-foot .btn{min-width:100px}.form-error{color:var(--red);font-size:11px;margin-top:8px}.toast-root{position:fixed;right:22px;bottom:22px;display:grid;gap:8px;z-index:200}.toast{background:#17233a;color:white;border-radius:10px;padding:12px 15px;box-shadow:0 12px 25px #11182730;font-size:11px;animation:toastIn .2s ease;max-width:340px}.toast.error{background:#a9364b}.toast.success{background:#137b5b}@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.inline-kpis{display:flex;gap:12px;flex-wrap:wrap}.inline-kpi{background:#f8f9fc;padding:10px 13px;border-radius:10px;font-size:10px;color:#798398}.inline-kpi strong{display:block;color:#27334b;font-size:15px;margin-top:4px}.attendance-row{display:grid;grid-template-columns:minmax(160px,1fr) repeat(3,90px);align-items:center;gap:8px;padding:10px 13px;border-top:1px solid #f0f2f7}.attendance-row:first-child{border-top:0}.att-name{font-size:11px;font-weight:700}.att-id{font-size:9px;color:#9aa2b1;margin-top:3px}.att-choice{border:1px solid #e5e9f0;background:#fff;border-radius:8px;padding:7px 5px;font-size:9px;color:#7c8798}.att-choice.selected.present{background:#eaf8f1;border-color:#a9e2c8;color:#16845e}.att-choice.selected.absent{background:#fff0f2;border-color:#f2bec7;color:#c64a5d}.att-choice.selected.late{background:#fff6e9;border-color:#f3d4a6;color:#a96e1d}.week-grid{display:grid;grid-template-columns:repeat(7,minmax(145px,1fr));gap:9px;overflow:auto;padding-bottom:8px}.day-column{background:#f8f9fc;border:1px solid #ebedf3;border-radius:12px;min-height:180px;padding:11px}.day-column h4{font-size:10px;margin:0 0 10px;color:#778297}.class-mini{background:white;border:1px solid #e8ebf2;border-left:3px solid var(--primary);border-radius:8px;padding:9px;margin-bottom:8px}.class-mini strong{display:block;font-size:10px;white-space:normal}.class-mini small{font-size:9px;color:#8a94a5;display:block;margin-top:4px}.report-filters{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.report-filters input,.report-filters select{border:1px solid var(--line);padding:9px 10px;border-radius:9px;font-size:10px}.report-layout{display:grid;grid-template-columns:1.2fr .8fr;gap:15px;margin-top:15px}.bar-list{display:grid;gap:13px}.bar-item{display:grid;grid-template-columns:110px 1fr 80px;align-items:center;gap:10px;font-size:10px}.bar-track{height:8px;background:#eff1f6;border-radius:10px;overflow:hidden}.bar-fill{height:100%;background:linear-gradient(90deg,#5265df,#8b98f7);border-radius:10px}.bar-value{text-align:right;font-weight:700}.setting-section{margin-bottom:15px}.setting-section h3{font-family:'Noto Sans Sinhala',sans-serif;font-size:13px;margin:0 0 15px}.setting-section+.setting-section{padding-top:18px;border-top:1px solid var(--line)}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card-preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.print-class-card{border:1px solid #e0e4ef;border-radius:13px;background:linear-gradient(145deg,#fff,#f6f8ff);padding:16px;position:relative;overflow:hidden}.print-class-card:after{content:"";position:absolute;height:100px;width:100px;border-radius:50%;background:#6678ed12;right:-34px;top:-25px}.print-class-card .card-brand{font-size:9px;font-weight:800;color:#5669df;letter-spacing:1px}.print-class-card h3{font-size:15px;margin:12px 0 4px}.print-class-card p{font-size:10px;color:#788399;margin:4px 0}.print-class-card .card-id{display:inline-block;margin-top:10px;background:#edf0ff;color:#4d5fc9;padding:5px 8px;border-radius:6px;font-size:9px;font-weight:800}
+@media(max-width:1150px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid{grid-template-columns:1fr}.report-layout{grid-template-columns:1fr}.sidebar{width:235px}.main-area{margin-left:235px}.page-content{padding-left:23px;padding-right:23px}.topbar{padding:0 23px}}
+@media(max-width:760px){.login-shell{grid-template-columns:1fr}.login-art{display:none}.login-panel{min-height:100vh;padding:25px}.mobile-brand{display:flex;align-items:center;gap:10px;font-weight:800;margin-bottom:40px}.mobile-brand .brand-mark{height:38px;width:38px}.login-box h2{font-size:22px}.sidebar{transform:translateX(-100%);transition:transform .22s;width:270px;box-shadow:12px 0 30px #101a2d24}.sidebar.open{transform:translateX(0)}.main-area{margin-left:0}.topbar{height:72px;padding:0 15px}.topbar h1{font-size:17px}.top-eyebrow{font-size:8px}.topbar-right{gap:9px}.user-chip{padding-left:9px}.user-chip>div:last-child{display:none}.connection-pill{padding:6px 8px}.connection-pill b{font-size:9px}.mobile-only{display:inline-grid}.page-content{padding:19px 14px 40px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat-card{padding:13px}.stat-value{font-size:22px}.stat-top{font-size:9px}.stat-icon{height:30px;width:30px}.page-title-row{align-items:flex-start;flex-direction:column;margin-bottom:15px}.page-title-row h2{font-size:16px}.table-toolbar{align-items:flex-start;flex-direction:column}.toolbar{width:100%}.search-input{width:100%;flex:1}.field-grid,.settings-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.modal-backdrop{padding:8px;align-items:end}.modal-card{max-height:94vh;border-radius:16px 16px 8px 8px}.modal-body{padding:17px}.modal-head,.modal-foot{padding:15px 17px}.attendance-row{grid-template-columns:minmax(100px,1fr) repeat(3,65px);gap:5px;padding:9px 7px}.att-choice{font-size:8px}.report-layout{grid-template-columns:1fr}.report-filters{width:100%}.report-filters input,.report-filters select{flex:1;min-width:110px}.bar-item{grid-template-columns:82px 1fr 65px}.sync-banner{margin:9px 14px 0}.btn-install{font-size:9px;padding:8px}.user-chip{border:0}.table-actions button{height:30px;width:31px}}
+@media print{body{background:#fff}.sidebar,.topbar,.page-title-row .action-row,.table-toolbar,.modal-backdrop,.toast-root,.sync-banner,.no-print{display:none!important}.main-area{margin:0}.page-content{padding:0;max-width:none}.table-card,.panel,.chart-card{box-shadow:none;border:0}.print-class-card{break-inside:avoid}.card-preview-grid{grid-template-columns:repeat(2,1fr)}.print-area{display:block!important}}
+.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.quick-action{min-height:88px;text-align:left;border:1px solid #edf0f5;background:#fbfcff;border-radius:11px;padding:12px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;color:#28344c}.quick-action:hover{border-color:#cbd2fa;background:#f5f6ff}.quick-action span{font-size:19px;color:#596be0}.quick-action b{font-size:10px}.quick-action small{font-size:9px;color:#98a1b1}
+.pie-layout{display:flex;align-items:center;gap:26px;flex-wrap:wrap;padding:5px 5px 12px}.pie-chart{height:178px;width:178px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none}.pie-chart:before{content:"";position:absolute;inset:24px;border-radius:50%;background:#fff}.pie-chart>div{z-index:1;text-align:center}.pie-chart strong{display:block;font-size:18px;color:#25314a}.pie-chart small{font-size:9px;color:#98a1b0}.pie-legend{display:grid;gap:11px;min-width:220px;flex:1}.pie-legend>div{display:flex;align-items:center;gap:8px;font-size:10px;color:#778297}.pie-legend b{margin-left:auto;color:#28344c;font-size:10px}
+
+  </style>
+  <title>ADM Class Management System</title>
+</head>
+<body>
+  <section id="loginView" class="login-shell">
+    <div class="login-art">
+      <div class="brand-mark">CM</div>
+      <div class="login-art-copy">
+        <p class="eyebrow">SMART INSTITUTE MANAGEMENT</p>
+        <h1>ඔබේ පන්ති කළමනාකරණය<br><span>එකම තැනකින්.</span></h1>
+        <p>ශිෂ්‍ය ලියාපදිංචි, පන්ති ගාස්තු, පැමිණීම සහ වාර්තා එකම පද්ධතියකින්.</p>
+      </div>
+      <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+      <div class="login-footer">CLASS MANAGEMENT SYSTEM · PWA</div>
+    </div>
+    <div class="login-panel">
+      <div class="login-box">
+        <div class="mobile-brand"><div class="brand-mark">CM</div><span>Class Manager</span></div>
+        <p class="eyebrow">WELCOME BACK</p>
+        <h2>පද්ධතියට ඇතුළු වන්න</h2>
+        <p class="muted">ඔබගේ ගිණුම් තොරතුරු ඇතුළත් කරන්න.</p>
+        <form id="loginForm" class="form-stack">
+          <label>Google Apps Script Web App URL <span class="required">*</span>
+            <input id="loginApiUrl" type="url" value="https://script.google.com/macros/s/AKfycbxcMqhOOOzrvrg5igoOEAoUGw6gD2SoWGoHn77Be8mFAzVIsGHjMBijWITgtSm0XHlT_Q/exec" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="url" required>
+          </label>
+          <label>Username
+            <input id="loginUsername" type="text" autocomplete="username" placeholder="admin" required>
+          </label>
+          <label>Password
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••" required>
+          </label>
+          <button class="btn btn-primary btn-wide" type="submit" id="loginButton">ඇතුළු වන්න <span>→</span></button>
+        </form>
+        <button id="offlineButton" class="btn btn-soft btn-wide hidden" type="button">Offline Mode එකෙන් ඉදිරියට යන්න</button>
+        <p id="loginMessage" class="form-message" role="status"></p>
+        <div class="login-note"><span class="status-dot"></span> Google Sheets සමඟ සම්බන්ධිත ආරක්ෂිත පද්ධතිය</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="appView" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">CM</div>
+        <div><strong id="sideInstitute">Class Manager</strong><small>MANAGEMENT SYSTEM</small></div>
+      </div>
+      <div class="nav-caption">WORKSPACE</div>
+      <nav id="mainNav" class="main-nav">
+        <button class="nav-link active" data-page="dashboard"><span class="nav-icon">▦</span> Dashboard</button>
+        <button class="nav-link" data-page="students"><span class="nav-icon">♙</span> ශිෂ්‍ය ලියාපදිංචිය</button>
+        <button class="nav-link" data-page="teachers" data-admin="true"><span class="nav-icon">♟</span> ගුරුවරු</button>
+        <button class="nav-link" data-page="subjects" data-admin="true"><span class="nav-icon">▤</span> විෂයයන්</button>
+        <button class="nav-link" data-page="classes" data-admin="true"><span class="nav-icon">▣</span> පන්ති කළමනාකරණය</button>
+        <button class="nav-link" data-page="seminars"><span class="nav-icon">✦</span> සම්මන්ත්‍රණ</button>
+        <button class="nav-link" data-page="fees"><span class="nav-icon">＄</span> පන්ති ගාස්තු</button>
+        <button class="nav-link" data-page="attendance"><span class="nav-icon">✓</span> පැමිණීම</button>
+        <button class="nav-link" data-page="timetable"><span class="nav-icon">◷</span> කාලසටහන</button>
+        <button class="nav-link" data-page="reports" data-admin="true"><span class="nav-icon">▥</span> වාර්තා</button>
+        <button class="nav-link" data-page="cards" data-admin="true"><span class="nav-icon">▧</span> Class Card Maker</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-link" data-page="settings" data-admin="true"><span class="nav-icon">⚙</span> Settings</button>
+        <div class="sidebar-help"><span class="help-bubble">i</span><div><strong>Help Center</strong><small>System guide & support</small></div></div>
+        <button id="logoutButton" class="logout-link">↪  Logout</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="icon-btn mobile-only" aria-label="Open menu">☰</button>
+          <div><p class="top-eyebrow" id="todayLabel">INSTITUTE WORKSPACE</p><h1 id="pageHeading">Dashboard</h1></div>
+        </div>
+        <div class="topbar-right">
+          <div id="connectionPill" class="connection-pill"><span></span><b>Online</b></div>
+          <button id="installButton" class="btn btn-install hidden" type="button">＋ Install App</button>
+          <div class="user-chip"><div class="avatar" id="userAvatar">A</div><div><strong id="userName">Admin</strong><small id="userRole">Administrator</small></div></div>
+        </div>
+      </header>
+      <div id="syncBanner" class="sync-banner hidden"></div>
+      <section id="pageContent" class="page-content"></section>
+    </main>
+  </section>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+  <iframe name="gasTransport" id="gasTransport" title="API transport" class="transport-frame"></iframe>
+  <script>
+'use strict';
+
+const STORE = {
+  config: 'cm_config_v3', cache: 'cm_cache_v1', session: 'cm_session_v1', queue: 'cm_queue_v1'
+};
+const DAYS = ['සඳුදා','අඟහරුවාදා','බදාදා','බ්‍රහස්පතින්දා','සිකුරාදා','සෙනසුරාදා','ඉරිදා'];
+const GRADES = ['1 ශ්‍රේණිය','2 ශ්‍රේණිය','3 ශ්‍රේණිය','4 ශ්‍රේණිය','5 ශ්‍රේණිය','6 ශ්‍රේණිය','7 ශ්‍රේණිය','8 ශ්‍රේණිය','9 ශ්‍රේණිය','10 ශ්‍රේණිය','11 ශ්‍රේණිය','12 ශ්‍රේණිය','13 ශ්‍රේණිය','වෙනත්'];
+const EMPTY_TABLES = ['Students','Teachers','Subjects','Classes','Seminars','Enrollments','SeminarRegistrations','Payments','Attendance'];
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxcMqhOOOzrvrg5igoOEAoUGw6gD2SoWGoHn77Be8mFAzVIsGHjMBijWITgtSm0XHlT_Q/exec';
+
+const state = {
+  config: readStore(STORE.config, { apiUrl: DEFAULT_API_URL }),
+  data: readStore(STORE.cache, { tables: emptyTables(), settings: {}, users: [], audit: [] }),
+  session: readStore(STORE.session, null),
+  queue: readStore(STORE.queue, []),
+  page: 'dashboard',
+  selectedAttendance: { classId: '', date: today() },
+  installPrompt: null,
+  online: navigator.onLine
+};
+const pendingRequests = new Map();
+
+function emptyTables() {
+  const obj = {};
+  EMPTY_TABLES.forEach(k => obj[k] = []);
+  return obj;
+}
+function readStore(key, fallback) {
+  try { const value = localStorage.getItem(key); return value ? JSON.parse(value) : fallback; }
+  catch { return fallback; }
+}
+function writeStore(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { console.warn('Local storage is full', e); } }
+function today() { return new Date().toISOString().slice(0, 10); }
+function monthNow() { return today().slice(0, 7); }
+function uid(prefix) {
+  const d = new Date();
+  const date = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  const rand = (window.crypto && crypto.randomUUID) ? crypto.randomUUID().split('-')[0].toUpperCase() : Math.random().toString(36).slice(2, 10).toUpperCase();
+  return `${prefix}-${date}-${rand}`;
+}
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function money(value) {
+  const amount = Number(value || 0);
+  const currency = state.data?.tables?.settings?.currency || state.data?.settings?.currency || 'LKR';
+  return `${esc(currency)} ${amount.toLocaleString('en-US', {maximumFractionDigits:2})}`;
+}
+function currentUser() { return state.session?.user || null; }
+function isAdmin() { return currentUser()?.role === 'admin'; }
+function records(table) { return state.data?.tables?.[table] || []; }
+function active(recordsArray) { return recordsArray.filter(r => !['archived','inactive','false'].includes(String(r.status || 'active').toLowerCase())); }
+function byId(table, id) { return records(table).find(r => String(r.id) === String(id)); }
+function nameOf(table, id, field = 'name') { return byId(table, id)?.[field] || '—'; }
+function fmtDate(date) { if (!date) return '—'; const d = new Date(`${String(date).slice(0,10)}T00:00:00`); return isNaN(d) ? String(date) : d.toLocaleDateString('en-GB'); }
+function initials(value) { return String(value || '?').trim().split(/\s+/).slice(0,2).map(x => x[0] || '').join('').toUpperCase(); }
+function toast(message, type = '') {
+  const root = document.getElementById('toastRoot');
+  const node = document.createElement('div');
+  node.className = `toast ${type}`;
+  node.textContent = message;
+  root.appendChild(node);
+  setTimeout(() => node.remove(), 3400);
+}
+function setLoginMessage(message, type = '') {
+  const el = document.getElementById('loginMessage');
+  el.textContent = message;
+  el.style.color = type === 'success' ? 'var(--green)' : '';
+}
+function apiUrl() { return String(state.config.apiUrl || '').trim(); }
+
+// POST is transported through a hidden iframe so the browser can receive the
+// Apps Script HtmlService postMessage response without enabling public CORS.
+function postApi(payload) {
+  return new Promise((resolve, reject) => {
+    if (!apiUrl()) return reject(new Error('Google Apps Script URL එක ඇතුළත් කරන්න.'));
+    if (!navigator.onLine) return reject(new Error('Internet connection is unavailable.'));
+    const requestId = `r${Date.now()}${Math.random().toString(36).slice(2,9)}`;
+    const timeout = setTimeout(() => {
+      pendingRequests.delete(requestId);
+      reject(new Error('Server response timed out. Apps Script හි අලුත් Code.gs version එක Deploy කර තිබේද, Web App access = Anyone ද, URL එක /exec ද යන්න පරීක්ෂා කරන්න.'));
+    }, 20000);
+    pendingRequests.set(requestId, result => {
+      clearTimeout(timeout);
+      if (result?.ok) resolve(result);
+      else reject(new Error(result?.error || 'Server request failed.'));
+    });
+    const form = document.createElement('form');
+    form.method = 'POST'; form.action = apiUrl(); form.target = 'gasTransport'; form.style.display = 'none';
+    const fields = { requestId, payload: JSON.stringify(payload) };
+    Object.entries(fields).forEach(([name, value]) => {
+      const input = document.createElement('input'); input.type = 'hidden'; input.name = name; input.value = value; form.appendChild(input);
+    });
+    document.body.appendChild(form);
+    form.submit();
+    setTimeout(() => form.remove(), 3000);
+  });
+}
+window.addEventListener('message', event => {
+  // Apps Script may serve HtmlService from a nested googleusercontent frame.
+  // In that case event.source is not the original iframe WindowProxy, so match
+  // the one-time requestId and the Google Apps Script response origin instead.
+  let host = '';
+  try { host = new URL(event.origin).hostname; } catch { return; }
+  const trustedGoogleOrigin = host === 'script.google.com' ||
+    host === 'script.googleusercontent.com' || host.endsWith('.googleusercontent.com');
+  if (!trustedGoogleOrigin) return;
+  const message = event.data;
+  if (!message || message.channel !== 'CLASS_MANAGER_API' || !message.requestId) return;
+  const resolve = pendingRequests.get(message.requestId);
+  if (resolve) { pendingRequests.delete(message.requestId); resolve(message.result); }
+});
+
+function getApi(action, params = {}) {
+  return new Promise((resolve, reject) => {
+    if (!apiUrl()) return reject(new Error('Google Apps Script URL එක සකසා නැත.'));
+    const callback = `__cmcb_${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
+    const query = new URLSearchParams({ action, ...params, callback, _: String(Date.now()) });
+    const script = document.createElement('script');
+    const cleanup = () => { try { delete window[callback]; } catch {} script.remove(); };
+    const timer = setTimeout(() => { cleanup(); reject(new Error('Google Sheets වෙතින් දත්ත ලබාගත නොහැකි විය.')); }, 20000);
+    window[callback] = data => { clearTimeout(timer); cleanup(); data?.ok ? resolve(data) : reject(new Error(data?.error || 'Data loading failed.')); };
+    script.onerror = () => { clearTimeout(timer); cleanup(); reject(new Error('API URL එක පරීක්ෂා කරන්න.')); };
+    script.src = `${apiUrl()}?${query.toString()}`;
+    document.body.appendChild(script);
+  });
+}
+
+function normalizeApiUrl(raw) {
+  let parsed;
+  try { parsed = new URL(String(raw || '').trim()); }
+  catch { throw new Error('Google Apps Script Web App URL එක නිවැරදිව ඇතුළත් කරන්න.'); }
+  if (parsed.protocol !== 'https:' || parsed.hostname !== 'script.google.com' ||
+      !parsed.pathname.includes('/macros/s/') || !parsed.pathname.endsWith('/exec')) {
+    throw new Error('Deploy කළ Google Apps Script URL එක /exec වලින් අවසන් විය යුතුයි.');
+  }
+  parsed.search = '';
+  parsed.hash = '';
+  return parsed.toString().replace(/\/$/, '');
+}
+
+async function login(username, password, url) {
+  state.config.apiUrl = normalizeApiUrl(url);
+  writeStore(STORE.config, state.config);
+  // Check the deployed web app first. This distinguishes a URL/deployment issue
+  // from an incorrect username or password before sending credentials.
+  setLoginMessage('Google Apps Script සම්බන්ධතාව පරීක්ෂා කරමින්...');
+  const health = await getApi('ping');
+  if (!health?.ok) throw new Error('Google Apps Script API එක ප්‍රතිචාර දක්වන්නේ නැහැ. Deployment එක නැවත පරීක්ෂා කරන්න.');
+  setLoginMessage('Login පරීක්ෂා කරමින්...');
+  const result = await postApi({ action: 'login', username, password });
+  state.session = { token: result.token, user: result.user, lastOnlineAt: new Date().toISOString() };
+  state.data = normalizeData(result.data);
+  writeStore(STORE.session, state.session); writeStore(STORE.cache, state.data);
+  document.getElementById('loginPassword').value = '';
+  showApp();
+  toast(`ආයුබෝවන් ${result.user.displayName}`, 'success');
+  refreshData().catch(err => toast(err.message, 'error'));
+}
+function normalizeData(data) {
+  const tables = data?.tables || {};
+  EMPTY_TABLES.forEach(k => { if (!Array.isArray(tables[k])) tables[k] = []; });
+  tables.settings = tables.settings || {};
+  tables.users = tables.users || [];
+  tables.audit = tables.audit || [];
+  return { tables, serverTime: data?.serverTime || '', role: data?.role || '' };
+}
+async function refreshData(silent = false) {
+  if (!state.session?.token || !navigator.onLine) return;
+  const result = await postApi({ action: 'read', token: state.session.token });
+  state.data = normalizeData(result.data);
+  writeStore(STORE.cache, state.data);
+  if (!silent) { updateChrome(); renderPage(); }
+  return state.data;
+}
+async function saveRecord(table, record, options = {}) {
+  const existing = records(table).findIndex(r => r.id === record.id);
+  if (existing >= 0) state.data.tables[table][existing] = { ...state.data.tables[table][existing], ...record };
+  else state.data.tables[table].unshift(record);
+  writeStore(STORE.cache, state.data);
+  const job = { action: 'saveRecord', table, record, token: state.session?.token };
+  if (!navigator.onLine) {
+    state.queue.push(job); writeStore(STORE.queue, state.queue); updateSyncBanner();
+    renderPage(); toast('දත්ත දුරකථනයේ/පරිගණකයේ සුරැකිණි. Internet ලැබුණු පසු Sync වේ.', 'success'); return;
+  }
+  try {
+    await postApi(job);
+    await refreshData(true);
+    renderPage(); toast(options.success || 'දත්ත සාර්ථකව සුරැකිණි.', 'success');
+  } catch (err) {
+    state.queue.push(job); writeStore(STORE.queue, state.queue); updateSyncBanner(); renderPage();
+    toast(`Local save කළා. Sync අවශ්‍යයි: ${err.message}`, '');
+  }
+}
+async function archiveRecord(table, id) {
+  if (!confirm('මෙම වාර්තාව Archive කරන්නද?')) return;
+  const row = byId(table, id); if (!row) return;
+  row.status = 'Archived'; writeStore(STORE.cache, state.data); renderPage();
+  if (!navigator.onLine) {
+    state.queue.push({ action:'archiveRecord', table, id, token:state.session?.token }); writeStore(STORE.queue,state.queue); updateSyncBanner(); toast('Offline archive එක සුරැකිණි.','success'); return;
+  }
+  try { await postApi({ action:'archiveRecord', table, id, token:state.session?.token }); await refreshData(true); renderPage(); toast('වාර්තාව Archive කළා.','success'); }
+  catch(err) { state.queue.push({action:'archiveRecord',table,id,token:state.session?.token}); writeStore(STORE.queue,state.queue); updateSyncBanner(); toast(err.message,'error'); }
+}
+async function syncQueue() {
+  if (!navigator.onLine || !state.session?.token || !state.queue.length) { updateSyncBanner(); return; }
+  const queue = [...state.queue];
+  let done = 0;
+  for (const job of queue) {
+    try {
+      job.token = state.session.token;
+      await postApi(job);
+      done++;
+      state.queue.shift(); writeStore(STORE.queue, state.queue);
+    } catch (err) {
+      toast(`Sync නතර විය: ${err.message}`, 'error'); break;
+    }
+  }
+  if (done) {
+    try { await refreshData(true); } catch (err) { console.warn(err); }
+    toast(`${done} දත්ත Sync කළා.`, 'success');
+  }
+  updateSyncBanner(); renderPage();
+}
+function updateSyncBanner() {
+  const banner = document.getElementById('syncBanner');
+  const count = state.queue.length;
+  banner.classList.toggle('hidden', !count);
+  banner.textContent = count ? `${count} දත්ත Sync වීමට ඉතිරිව ඇත. Internet සම්බන්ධ වූ විට ස්වයංක්‍රීයව යවනු ලැබේ.` : '';
+}
+function updateChrome() {
+  const user = currentUser();
+  if (!user) return;
+  const institute = state.data.tables.settings?.instituteName || 'Class Manager';
+  document.getElementById('sideInstitute').textContent = institute;
+  document.getElementById('userName').textContent = user.displayName || user.username;
+  document.getElementById('userRole').textContent = user.role === 'admin' ? 'Administrator' : 'Staff';
+  document.getElementById('userAvatar').textContent = initials(user.displayName || user.username);
+  document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).toUpperCase() + ' · ' + new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  document.querySelectorAll('[data-admin="true"]').forEach(el => el.classList.toggle('hidden', !isAdmin()));
+  const pill = document.getElementById('connectionPill');
+  pill.classList.toggle('offline', !navigator.onLine);
+  pill.querySelector('b').textContent = navigator.onLine ? 'Online' : 'Offline';
+  updateSyncBanner();
+}
+function showApp() {
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  updateChrome(); renderPage();
+  if (navigator.onLine) syncQueue();
+}
+function showLogin() {
+  document.getElementById('appView').classList.add('hidden');
+  document.getElementById('loginView').classList.remove('hidden');
+  document.getElementById('loginApiUrl').value = apiUrl();
+  const canOffline = !!(!navigator.onLine && state.session?.user && state.data?.tables);
+  document.getElementById('offlineButton').classList.toggle('hidden', !canOffline);
+}
+function logout() {
+  if (!confirm('Logout වෙන්නද?')) return;
+  state.session = null; writeStore(STORE.session, null); showLogin();
+}
+
+function renderPage() {
+  if (!currentUser()) return;
+  const pages = {
+    dashboard: ['Dashboard', renderDashboard], students: ['ශිෂ්‍ය ලියාපදිංචිය', renderStudents],
+    teachers: ['ගුරුවරු', renderTeachers], subjects: ['විෂයයන්', renderSubjects], classes: ['පන්ති කළමනාකරණය', renderClasses],
+    seminars: ['සම්මන්ත්‍රණ', renderSeminars], fees: ['පන්ති ගාස්තු', renderFees], attendance: ['පැමිණීම සටහන් කිරීම', renderAttendance],
+    timetable: ['කාලසටහන', renderTimetable], reports: ['වාර්තා', renderReports], cards: ['Class Card Maker', renderCards], settings: ['පද්ධති සැකසුම්', renderSettings]
+  };
+  if (!pages[state.page] || (!isAdmin() && ['teachers','subjects','classes','reports','cards','settings'].includes(state.page))) state.page = 'dashboard';
+  const [title, renderer] = pages[state.page];
+  document.getElementById('pageHeading').textContent = title;
+  document.querySelectorAll('.nav-link[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === state.page));
+  document.getElementById('pageContent').innerHTML = renderer();
+  drawDashboardChart();
+  if (state.page === 'reports') drawReportChart();
+}
+function pageHeader(title, description, actions = '') {
+  return `<div class="page-title-row"><div><h2>${title}</h2><p>${description}</p></div><div class="action-row">${actions}</div></div>`;
+}
+function statCard(label, value, icon, foot) {
+  return `<div class="stat-card"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><div class="stat-value">${value}</div><div class="stat-foot">${foot || ''}</div></div>`;
+}
+function monthPayments(month = monthNow()) { return records('Payments').filter(p => String(p.paidAt || '').slice(0,7) === month); }
+function sumPayments(items) { return items.reduce((sum, p) => sum + Number(p.amount || 0), 0); }
+function renderDashboard() {
+  const students = active(records('Students'));
+  const teachers = active(records('Teachers'));
+  const classes = active(records('Classes'));
+  const monthPay = monthPayments();
+  const recent = [...records('Payments')].sort((a,b) => String(b.paidAt).localeCompare(String(a.paidAt))).slice(0,6);
+  const unpaidCount = active(records('Enrollments')).filter(e => !records('Payments').some(p => p.studentId === e.studentId && p.classId === e.classId && p.month === monthNow())).length;
+  return `${pageHeader('ආයුබෝවන්, '+esc(currentUser().displayName)+' 👋','ඔබගේ ආයතනයේ අද දවසේ සාරාංශය.',`<button class="btn btn-primary" data-action="open-student">＋ නව ශිෂ්‍යයෙක්</button>`)}
+    <div class="stats-grid">
+      ${statCard('මුළු ශිෂ්‍යයන්',students.length,'♙','දැනට සක්‍රීය ලියාපදිංචි')}
+      ${statCard('සක්‍රීය පන්ති',classes.length,'▣','පන්ති සහ කණ්ඩායම්')}
+      ${statCard('මෙම මාසයේ ආදායම',money(sumPayments(monthPay)),'＄',`${monthPay.length} ගෙවීම්`) }
+      ${statCard('ගුරුවරු',teachers.length,'♟','ලියාපදිංචි ගුරුවරු')}
+    </div>
+    <div class="dashboard-grid">
+      <div class="chart-card"><div class="panel-head"><div><h3>මාසික ආදායම</h3><p>පසුගිය මාස 6 තුළ ලැබුණු පන්ති ගාස්තු</p></div><span class="badge badge-success">LIVE SUMMARY</span></div><div id="dashboardChart" class="mini-chart"></div></div>
+      <div class="panel"><div class="panel-head"><div><h3>ඉක්මන් ක්‍රියාමාර්ග</h3><p>නිතර භාවිත වන කාර්යයන්</p></div></div>
+        <div class="quick-grid"><button class="quick-action" data-action="open-student"><span>♙</span><b>ශිෂ්‍යයෙක් ඇතුළත් කරන්න</b><small>Student register</small></button><button class="quick-action" data-page="fees"><span>＄</span><b>ගාස්තුවක් ලබාගන්න</b><small>Fee collection</small></button><button class="quick-action" data-page="attendance"><span>✓</span><b>පැමිණීම සටහන් කරන්න</b><small>Attendance</small></button><button class="quick-action" data-page="timetable"><span>◷</span><b>කාලසටහන බලන්න</b><small>Class timetable</small></button></div>
+      </div>
+    </div>
+    <div class="dashboard-grid">
+      <div class="table-card"><div class="table-toolbar"><h3>මෑතකදී ලැබුණු ගෙවීම්</h3><button class="text-link" data-page="fees">සියල්ල බලන්න →</button></div>${recent.length ? `<div class="table-wrap"><table><thead><tr><th>ශිෂ්‍යයා</th><th>පන්තිය</th><th>දිනය</th><th>මුදල</th></tr></thead><tbody>${recent.map(p=>`<tr><td><strong>${esc(nameOf('Students',p.studentId))}</strong></td><td>${esc(classLabel(p.classId,p.seminarId))}</td><td>${fmtDate(p.paidAt)}</td><td><strong>${money(p.amount)}</strong></td></tr>`).join('')}</tbody></table></div>` : `<div class="empty-state">තවම ගෙවීම් සටහන් කර නැත.</div>`}</div>
+      <div class="panel"><div class="panel-head"><div><h3>පද්ධති තත්ත්වය</h3><p>ලියාපදිංචි හා මාසික ගෙවීම්</p></div><span class="badge badge-success">ACTIVE</span></div><div class="activity-list">
+       <div class="activity-item"><div class="activity-bubble">♙</div><div class="activity-text"><strong>ශිෂ්‍ය ලියාපදිංචිය</strong><small>මුළු සක්‍රීය ශිෂ්‍යයන්</small></div><b class="activity-amount">${students.length}</b></div>
+       <div class="activity-item"><div class="activity-bubble">▣</div><div class="activity-text"><strong>පන්ති</strong><small>සක්‍රීය පන්ති ගණන</small></div><b class="activity-amount">${classes.length}</b></div>
+       <div class="activity-item"><div class="activity-bubble">＄</div><div class="activity-text"><strong>මෙම මාසයේ ගෙවීම්</strong><small>ලැබුණු මුළු වාරික</small></div><b class="activity-amount">${monthPay.length}</b></div>
+       <div class="activity-item"><div class="activity-bubble">◷</div><div class="activity-text"><strong>ගෙවීම් මතක් කළ යුතු ලියාපදිංචි</strong><small>මෙම මාසයේ ගෙවීම් නොපෙනේ</small></div><b class="activity-amount">${unpaidCount}</b></div>
+      </div></div>
+    </div>`;
+}
+function drawDashboardChart() {
+  const el = document.getElementById('dashboardChart'); if (!el) return;
+  const series = lastMonths(6).map(m => ({label:m.slice(5), value:sumPayments(monthPayments(m))}));
+  const max = Math.max(1,...series.map(x=>x.value));
+  el.innerHTML = `<div style="height:100%;display:flex;align-items:end;gap:12px;padding:12px 5px 4px">${series.map(x=>`<div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px"><div style="font-size:9px;color:#8c96a8">${x.value ? esc(compactNumber(x.value)) : '—'}</div><div style="height:${Math.max(5,x.value/max*72)}%;width:min(34px,75%);border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#8290f7,#5265df)"></div><small style="font-size:9px;color:#9ba4b4">${esc(x.label)}</small></div>`).join('')}</div>`;
+}
+function lastMonths(count) {
+  const out=[]; const d=new Date(); d.setDate(1);
+  for(let i=count-1;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);out.push(`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`);} return out;
+}
+function compactNumber(value) { return value >= 1000000 ? (value/1000000).toFixed(1)+'m' : value >= 1000 ? (value/1000).toFixed(1)+'k' : Math.round(value); }
+
+function renderStudents() {
+  const rows = active(records('Students'));
+  return `${pageHeader('ශිෂ්‍ය ලියාපදිංචිය','නව ශිෂ්‍යයන් ඇතුළත් කිරීම, තොරතුරු සංශෝධනය සහ සම්බන්ධතා.',`<button class="btn btn-primary" data-action="open-student">＋ Student Register</button>`)}
+    <div class="table-card"><div class="table-toolbar"><h3>ලියාපදිංචි ශිෂ්‍යයන් <span class="badge badge-neutral">${rows.length}</span></h3><div class="toolbar"><input class="search-input" id="studentSearch" placeholder="නම / ID / දුරකථන අංකය සොයන්න..."></div></div>
+    <div class="table-wrap"><table><thead><tr><th>ශිෂ්‍යයා</th><th>ශ්‍රේණිය</th><th>භාරකරු</th><th>දුරකථන</th><th>ලියාපදිංචි දිනය</th><th>තත්ත්වය</th><th>ක්‍රියාමාර්ග</th></tr></thead><tbody id="studentRows">${studentRows(rows)}</tbody></table></div></div>`;
+}
+function studentRows(rows) {
+  if (!rows.length) return `<tr><td colspan="7"><div class="empty-state">ශිෂ්‍යයන් තවම ලියාපදිංචි කර නැත. “Student Register” මඟින් පළමු ශිෂ්‍යයා ඇතුළත් කරන්න.</div></td></tr>`;
+  return rows.map(s=>`<tr data-search="${esc([s.id,s.name,s.phone,s.whatsapp,s.guardian,s.grade].join(' ').toLowerCase())}"><td><div class="person-cell"><div class="person-avatar">${esc(initials(s.name))}</div><div><strong>${esc(s.name)}</strong><small class="sub-cell">${esc(s.id)}</small></div></div></td><td>${esc(s.grade||'—')}</td><td>${esc(s.guardian||'—')}</td><td>${esc(s.phone||'—')}</td><td>${fmtDate(s.joinedAt)}</td><td><span class="badge ${String(s.status).toLowerCase()==='active'?'badge-success':'badge-neutral'}">${esc(s.status||'Active')}</span></td><td><div class="table-actions"><button title="Edit" data-action="edit" data-table="Students" data-id="${esc(s.id)}">✎</button><button title="WhatsApp" data-action="whatsapp-student" data-id="${esc(s.id)}">◉</button>${isAdmin()?`<button title="Archive" data-action="archive" data-table="Students" data-id="${esc(s.id)}">⌫</button>`:''}</div></td></tr>`).join('');
+}
+function renderTeachers() {
+  const rows=active(records('Teachers'));
+  return `${pageHeader('ගුරු මණ්ඩලය','ගුරුවරුන්ගේ තොරතුරු සහ ගෙවීම් ප්‍රතිශතය/ස්ථාවර මුදල කළමනාකරණය.',`<button class="btn btn-primary" data-action="new" data-table="Teachers">＋ නව ගුරුවරයෙක්</button>`)}<div class="table-card"><div class="table-toolbar"><h3>ලියාපදිංචි ගුරුවරු <span class="badge badge-neutral">${rows.length}</span></h3><input class="search-input" id="genericSearch" placeholder="ගුරුවරයෙක් සොයන්න..."></div><div class="table-wrap"><table><thead><tr><th>ගුරුවරයා</th><th>දුරකථන</th><th>විෂයයන්</th><th>ගෙවීම් ක්‍රමය</th><th>අගය</th><th>ක්‍රියාමාර්ග</th></tr></thead><tbody>${rows.length?rows.map(t=>`<tr data-search="${esc((t.name+' '+t.phone).toLowerCase())}"><td><div class="person-cell"><div class="person-avatar">${esc(initials(t.name))}</div><strong>${esc(t.name)}</strong></div></td><td>${esc(t.phone||'—')}</td><td>${esc(records('Subjects').filter(s=>s.teacherId===t.id).map(s=>s.name).join(', ')||'—')}</td><td>${t.shareType==='fixed'?'ස්ථාවර මුදල':'ප්‍රතිශතය'}</td><td><strong>${t.shareType==='fixed'?money(t.shareValue):esc(t.shareValue||25)+'%'}</strong></td><td><div class="table-actions"><button data-action="edit" data-table="Teachers" data-id="${esc(t.id)}">✎</button><button data-action="archive" data-table="Teachers" data-id="${esc(t.id)}">⌫</button></div></td></tr>`).join(''):`<tr><td colspan="6"><div class="empty-state">ගුරුවරුන් තවම ඇතුළත් කර නැත.</div></td></tr>`}</tbody></table></div></div>`;
+}
+function renderSubjects() {
+  const rows=active(records('Subjects'));
+  return `${pageHeader('විෂයයන්','විෂය නාමය, අදාළ ගුරුවරයා, ශ්‍රේණිය සහ මාසික ගාස්තුව සකසන්න.',`<button class="btn btn-primary" data-action="new" data-table="Subjects">＋ නව විෂයයක්</button>`)}<div class="table-card"><div class="table-toolbar"><h3>විෂය ලැයිස්තුව</h3><input class="search-input" id="genericSearch" placeholder="විෂයයක් සොයන්න..."></div><div class="table-wrap"><table><thead><tr><th>විෂයය</th><th>ගුරුවරයා</th><th>ශ්‍රේණිය</th><th>මාසික ගාස්තුව</th><th>තත්ත්වය</th><th>ක්‍රියාමාර්ග</th></tr></thead><tbody>${rows.length?rows.map(s=>`<tr data-search="${esc((s.name+' '+nameOf('Teachers',s.teacherId)).toLowerCase())}"><td><strong>${esc(s.name)}</strong><small class="sub-cell">${esc(s.id)}</small></td><td>${esc(nameOf('Teachers',s.teacherId))}</td><td>${esc(s.grade||'—')}</td><td>${money(s.fee)}</td><td><span class="badge badge-success">${esc(s.status||'Active')}</span></td><td><div class="table-actions"><button data-action="edit" data-table="Subjects" data-id="${esc(s.id)}">✎</button><button data-action="archive" data-table="Subjects" data-id="${esc(s.id)}">⌫</button></div></td></tr>`).join(''):`<tr><td colspan="6"><div class="empty-state">විෂයයන් ඇතුළත් කළ පසු මෙහි පෙන්වනු ඇත.</div></td></tr>`}</tbody></table></div></div>`;
+}
+function renderClasses() {
+  const rows=active(records('Classes'));
+  return `${pageHeader('පන්ති කළමනාකරණය','ශ්‍රේණි/විෂය අනුව පන්ති සකසා ශිෂ්‍යයන් ලියාපදිංචි කරන්න.',`<button class="btn btn-primary" data-action="new" data-table="Classes">＋ නව පන්තියක්</button>`)}<div class="table-card"><div class="table-toolbar"><h3>පන්ති ලැයිස්තුව <span class="badge badge-neutral">${rows.length}</span></h3><input class="search-input" id="genericSearch" placeholder="පන්තිය / විෂය / ගුරුවරයා සොයන්න..."></div><div class="table-wrap"><table><thead><tr><th>පන්තිය</th><th>විෂයය</th><th>ගුරුවරයා</th><th>ශ්‍රේණිය</th><th>දිනය / වේලාව</th><th>මාසික ගාස්තුව</th><th>ශිෂ්‍යයන්</th><th>ක්‍රියාමාර්ග</th></tr></thead><tbody>${rows.length?rows.map(c=>`<tr data-search="${esc((c.className+' '+nameOf('Subjects',c.subjectId)+' '+nameOf('Teachers',c.teacherId)).toLowerCase())}"><td><strong>${esc(c.className)}</strong><small class="sub-cell">${esc(c.id)}</small></td><td>${esc(nameOf('Subjects',c.subjectId))}</td><td>${esc(nameOf('Teachers',c.teacherId))}</td><td>${esc(c.grade||'—')}</td><td>${esc(c.day||'—')}<small class="sub-cell">${esc(c.startTime||'')} – ${esc(c.endTime||'')}</small></td><td>${money(c.fee)}</td><td><strong>${records('Enrollments').filter(e=>e.classId===c.id&&String(e.status||'Active').toLowerCase()!=='archived').length}</strong></td><td><div class="table-actions"><button title="Register student" data-action="enroll" data-id="${esc(c.id)}">＋</button><button title="Edit" data-action="edit" data-table="Classes" data-id="${esc(c.id)}">✎</button><button title="Archive" data-action="archive" data-table="Classes" data-id="${esc(c.id)}">⌫</button></div></td></tr>`).join(''):`<tr><td colspan="8"><div class="empty-state">පන්ති තවම සකසා නැත. පළමුව ගුරුවරු සහ විෂයයන් ඇතුළත් කරන්න.</div></td></tr>`}</tbody></table></div></div>`;
+}
+function renderSeminars() {
+  const rows=active(records('Seminars'));
+  return `${pageHeader('සම්මන්ත්‍රණ ලියාපදිංචිය','නව සම්මන්ත්‍රණ සකසා සහභාගී වන ශිෂ්‍යයන් ඇතුළත් කරන්න.',`${isAdmin()?'<button class="btn btn-primary" data-action="new" data-table="Seminars">＋ නව සම්මන්ත්‍රණය</button>':''}`)}
+    <div class="table-card"><div class="table-toolbar"><h3>සම්මන්ත්‍රණ ලැයිස්තුව</h3><input class="search-input" id="genericSearch" placeholder="සම්මන්ත්‍රණයක් සොයන්න..."></div><div class="table-wrap"><table><thead><tr><th>සම්මන්ත්‍රණය</th><th>විෂයය / දේශකයා</th><th>දිනය</th><th>ගාස්තුව</th><th>ලියාපදිංචි</th><th>ක්‍රියාමාර්ග</th></tr></thead><tbody>${rows.length?rows.map(s=>`<tr data-search="${esc((s.title+' '+nameOf('Teachers',s.teacherId)).toLowerCase())}"><td><strong>${esc(s.title)}</strong><small class="sub-cell">${esc(s.id)}</small></td><td>${esc(nameOf('Subjects',s.subjectId))}<small class="sub-cell">${esc(nameOf('Teachers',s.teacherId))}</small></td><td>${fmtDate(s.date)}<small class="sub-cell">${esc(s.startTime||'')} – ${esc(s.endTime||'')}</small></td><td>${money(s.fee)}</td><td>${records('SeminarRegistrations').filter(r=>r.seminarId===s.id&&r.status!=='Archived').length}</td><td><div class="table-actions"><button title="New student registration" data-action="seminar-register" data-id="${esc(s.id)}">＋</button>${isAdmin()?`<button title="Edit" data-action="edit" data-table="Seminars" data-id="${esc(s.id)}">✎</button><button title="Archive" data-action="archive" data-table="Seminars" data-id="${esc(s.id)}">⌫</button>`:''}</div></td></tr>`).join(''):`<tr><td colspan="6"><div class="empty-state">සම්මන්ත්‍රණ තවම ඇතුළත් කර නැත.</div></td></tr>`}</tbody></table></div></div>`;
+}
+function renderFees() {
+  const rows=[...records('Payments')].sort((a,b)=>String(b.paidAt).localeCompare(String(a.paidAt)));
+  const total=sumPayments(monthPayments());
+  return `${pageHeader('පන්ති ගාස්තු ලේඛනය','ශිෂ්‍යයන්ගේ මාසික ගෙවීම් ඇතුළත් කර රිසිට්පත් ලබාගන්න.',`<button class="btn btn-primary" data-action="new" data-table="Payments">＋ ගාස්තුවක් ලබාගන්න</button>`)}
+   <div class="inline-kpis" style="margin-bottom:16px"><div class="inline-kpi">මෙම මාසයේ ලැබීම්<strong>${money(total)}</strong></div><div class="inline-kpi">ගෙවීම් ගණන<strong>${monthPayments().length}</strong></div><div class="inline-kpi">මුළු ලැබීම් වාර්තා<strong>${rows.length}</strong></div></div>
+   <div class="table-card"><div class="table-toolbar"><h3>ගෙවීම් ඉතිහාසය</h3><div class="toolbar"><input type="month" id="feeMonth" value="${monthNow()}"><input class="search-input" id="genericSearch" placeholder="ශිෂ්‍යයා / Receipt No..."></div></div><div class="table-wrap"><table><thead><tr><th>රිසිට්පත් අංකය</th><th>ශිෂ්‍යයා</th><th>පන්තිය</th><th>අදාළ මාසය</th><th>ගෙවූ දිනය</th><th>ගෙවූ මුදල</th><th>ක්‍රියාමාර්ග</th></tr></thead><tbody id="feeRows">${paymentRows(rows)}</tbody></table></div></div>`;
+}
+function paymentRows(rows) {
+  if(!rows.length)return `<tr><td colspan="7"><div class="empty-state">ගෙවීම් වාර්තා නැත.</div></td></tr>`;
+  return rows.map(p=>`<tr data-month="${esc(String(p.paidAt||'').slice(0,7))}" data-search="${esc((nameOf('Students',p.studentId)+' '+p.receiptNo+' '+classLabel(p.classId,p.seminarId)).toLowerCase())}"><td><strong>${esc(p.receiptNo||p.id)}</strong></td><td>${esc(nameOf('Students',p.studentId))}</td><td>${esc(classLabel(p.classId,p.seminarId))}</td><td>${esc(p.month||'—')}</td><td>${fmtDate(p.paidAt)}</td><td><strong>${money(p.amount)}</strong></td><td><div class="table-actions"><button title="Print receipt" data-action="receipt" data-id="${esc(p.id)}">▤</button><button title="WhatsApp" data-action="payment-whatsapp" data-id="${esc(p.id)}">◉</button></div></td></tr>`).join('');
+}
+function renderAttendance() {
+  const classes=active(records('Classes'));
+  const selected=state.selectedAttendance.classId || classes[0]?.id || '';
+  state.selectedAttendance.classId=selected;
+  return `${pageHeader('පැමිණීම සටහන් කිරීම','පන්තිය තෝරා දිනය අනුව පැමිණීම සලකුණු කරන්න.',`<button class="btn btn-outline" data-action="print-attendance">▤ Print</button>`)}
+    <div class="panel"><div class="toolbar" style="flex-wrap:wrap"><div class="field" style="min-width:220px;flex:1"><label>පන්තිය තෝරන්න</label><select id="attendanceClass">${classes.map(c=>`<option value="${esc(c.id)}" ${c.id===selected?'selected':''}>${esc(c.className)} — ${esc(nameOf('Subjects',c.subjectId))}</option>`).join('')}</select></div><div class="field" style="min-width:160px"><label>දිනය</label><input type="date" id="attendanceDate" value="${esc(state.selectedAttendance.date)}"></div><button class="btn btn-primary" data-action="load-attendance" style="align-self:end">ශිෂ්‍ය ලැයිස්තුව ලබාගන්න</button></div>
+    <div id="attendanceRoster" style="margin-top:18px">${selected?attendanceRosterHtml(selected,state.selectedAttendance.date):'<div class="empty-state">පළමුව පන්තියක් සකසන්න.</div>'}</div></div>`;
+}
+function attendanceRosterHtml(classId,date) {
+  const ids=records('Enrollments').filter(e=>e.classId===classId&&String(e.status||'Active').toLowerCase()!=='archived').map(e=>e.studentId);
+  const students=ids.map(id=>byId('Students',id)).filter(s=>s&&String(s.status||'Active').toLowerCase()!=='archived');
+  const prior=records('Attendance').filter(a=>a.classId===classId&&a.date===date);
+  if(!students.length)return `<div class="empty-state">මෙම පන්තියට ශිෂ්‍යයන් ඇතුළත් කර නැත. පන්ති කළමනාකරණයෙන් ＋ තෝරා ලියාපදිංචි කරන්න.</div>`;
+  return `<div class="panel-head"><div><h3>${esc(classLabel(classId))}</h3><p>${students.length} ශිෂ්‍යයන් · ${fmtDate(date)}</p></div><span class="badge badge-neutral">PRESENT / ABSENT / LATE</span></div><div class="attendance-list">${students.map(s=>{const p=prior.find(a=>a.studentId===s.id);const status=String(p?.status||'').toLowerCase();return `<div class="attendance-row"><div><div class="att-name">${esc(s.name)}</div><div class="att-id">${esc(s.id)} · ${esc(s.grade||'')}</div></div><button class="att-choice ${status==='present'?'selected present':''}" data-action="att-mark" data-student="${esc(s.id)}" data-status="present">Present</button><button class="att-choice ${status==='absent'?'selected absent':''}" data-action="att-mark" data-student="${esc(s.id)}" data-status="absent">Absent</button><button class="att-choice ${status==='late'?'selected late':''}" data-action="att-mark" data-student="${esc(s.id)}" data-status="late">Late</button></div>`;}).join('')}</div><div class="action-row" style="justify-content:flex-end;margin-top:18px"><button class="btn btn-primary" data-action="save-attendance" data-class="${esc(classId)}" data-date="${esc(date)}">පැමිණීම සුරකින්න</button></div>`;
+}
+function classLabel(id,seminarId='') { const c=byId('Classes',id); if(c)return `${c.className} (${nameOf('Subjects',c.subjectId)})`; const seminar=byId('Seminars',seminarId); return seminar ? `සම්මන්ත්‍රණය: ${seminar.title}` : '—'; }
+function renderTimetable() {
+  const rows=active(records('Classes'));
+  return `${pageHeader('සතිපතා කාලසටහන','සක්‍රීය පන්ති දින සහ වේලාව අනුව.',`${isAdmin()?'<button class="btn btn-primary" data-action="new" data-table="Classes">＋ නව පන්තියක්</button>':''}`)}<div class="panel"><div class="week-grid">${DAYS.map(day=>`<div class="day-column"><h4>${day}</h4>${rows.filter(c=>c.day===day).sort((a,b)=>String(a.startTime).localeCompare(String(b.startTime))).map(c=>`<div class="class-mini"><strong>${esc(c.className)}</strong><small>${esc(nameOf('Subjects',c.subjectId))}</small><small>${esc(c.startTime||'')} – ${esc(c.endTime||'')}</small><small>${esc(nameOf('Teachers',c.teacherId))}</small></div>`).join('')||'<small class="muted">පන්ති නැත</small>'}</div>`).join('')}</div></div>`;
+}
+function renderReports() {
+  const month=document.getElementById('reportMonth')?.value || monthNow();
+  const payments=monthPayments(month); const total=sumPayments(payments);
+  const grouped={}; payments.forEach(p=>{const label=classLabel(p.classId,p.seminarId);grouped[label]=(grouped[label]||0)+Number(p.amount||0);});
+  const groupRows=Object.entries(grouped).sort((a,b)=>b[1]-a[1]);
+  const activeStudents=active(records('Students')).length;
+  const teacherShares=active(records('Teachers')).map(t=>{
+    const classIds=records('Classes').filter(c=>c.teacherId===t.id).map(c=>c.id);
+    const seminarIds=records('Seminars').filter(c=>c.teacherId===t.id).map(c=>c.id);
+    const income=payments.filter(p=>classIds.includes(p.classId)||seminarIds.includes(p.seminarId)).reduce((s,p)=>s+Number(p.amount||0),0);
+    const payout=t.shareType==='fixed'?Number(t.shareValue||0):income*Number(t.shareValue||state.data.tables.settings.defaultTeacherShare||25)/100;
+    return {teacher:t,income,payout};
+  });
+  const methodTotals={};payments.forEach(p=>{const key=p.method||'Other';methodTotals[key]=(methodTotals[key]||0)+Number(p.amount||0);});
+  const pieColors=['#5265df','#18a894','#e6a447','#d86479','#8792a8'];
+  let pieCursor=0;const pieParts=Object.entries(methodTotals).map(([name,value],i)=>{const start=pieCursor;pieCursor+=total?value/total*100:0;return {name,value,color:pieColors[i%pieColors.length],start,end:pieCursor};});
+  const pieStyle=pieParts.length?`conic-gradient(${pieParts.map(x=>`${x.color} ${x.start}% ${x.end}%`).join(',')})`:'#eef0f5';
+  return `${pageHeader('මාසික වාර්තා','ආදායම්, පන්ති අනුව ලැබීම් සහ ගුරු ගෙවීම් සාරාංශය.',`<button class="btn btn-outline" data-action="export-csv">↓ CSV Export</button><button class="btn btn-primary" data-action="print-page">▤ PDF / Print</button>`)}
+   <div class="panel"><div class="report-filters"><label style="font-size:10px;font-weight:700">වාර්තා මාසය</label><input type="month" id="reportMonth" value="${esc(month)}"><button class="btn btn-light" data-action="apply-report">Apply</button></div></div>
+   <div class="stats-grid" style="margin-top:15px">${statCard('මාසික ආදායම',money(total),'＄',`${payments.length} ගෙවීම්`)}${statCard('සක්‍රීය ශිෂ්‍යයන්',activeStudents,'♙','දැනට ලියාපදිංචි')}${statCard('මෙම මාසයේ ගෙවීම්',payments.length,'▤','Payment records')}${statCard('පන්ති ගණන',active(records('Classes')).length,'▣','සක්‍රීය පන්ති')}</div>
+   <div class="report-layout"><div class="chart-card"><div class="panel-head"><div><h3>පසුගිය මාස 6 ආදායම</h3><p>Google Sheets ගෙවීම් දත්ත අනුව</p></div></div><div id="reportChart" class="mini-chart"></div></div><div class="panel"><div class="panel-head"><div><h3>පන්ති අනුව ලැබීම්</h3><p>${esc(month)} මාසය</p></div></div><div class="bar-list">${groupRows.length?groupRows.map(([label,val])=>`<div class="bar-item"><span>${esc(label)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.max(1,val/Math.max(1,...groupRows.map(x=>x[1]))*100)}%"></div></div><span class="bar-value">${compactNumber(val)}</span></div>`).join(''):'<div class="empty-state">මෙම මාසයේ ගෙවීම් නැත.</div>'}</div></div></div>
+   <div class="panel" style="margin-top:15px"><div class="panel-head"><div><h3>ගෙවීම් ක්‍රම අනුව ආදායම</h3><p>${esc(month)} මාසයේ Pie Chart සාරාංශය</p></div></div><div class="pie-layout"><div class="pie-chart" style="background:${pieStyle}"><div><strong>${compactNumber(total)}</strong><small>Total</small></div></div><div class="pie-legend">${pieParts.length?pieParts.map(x=>`<div><span class="legend-dot" style="background:${x.color}"></span><span>${esc(x.name)}</span><b>${money(x.value)}</b></div>`).join(''):'<div class="empty-state">දත්ත නැත.</div>'}</div></div></div>
+   <div class="table-card" style="margin-top:15px"><div class="table-toolbar"><h3>ගුරු ගෙවීම් ඇස්තමේන්තුව</h3><span class="badge badge-neutral">${esc(month)}</span></div><div class="table-wrap"><table><thead><tr><th>ගුරුවරයා</th><th>මෙම මාසයේ පන්ති ආදායම</th><th>ගෙවීම් ක්‍රමය</th><th>ගෙවිය යුතු මුදල</th></tr></thead><tbody>${teacherShares.length?teacherShares.map(x=>`<tr><td><strong>${esc(x.teacher.name)}</strong></td><td>${money(x.income)}</td><td>${x.teacher.shareType==='fixed'?'ස්ථාවර මාසික මුදල':'ආදායමෙන් '+esc(x.teacher.shareValue||25)+'%'}</td><td><strong>${money(x.payout)}</strong></td></tr>`).join(''):'<tr><td colspan="4"><div class="empty-state">ගුරුවරුන් ඇතුළත් කර නැත.</div></td></tr>'}</tbody></table></div><div class="field-hint" style="padding:12px 17px">සටහන: ප්‍රතිශත ක්‍රමය පන්ති ආදායමෙන් ගණනය වේ. ස්ථාවර මුදල යනු ගුරුවරයාට මාසිකව නියම කළ මුදලයි.</div></div>
+   <div class="table-card" style="margin-top:15px"><div class="table-toolbar"><h3>මාසික ගනුදෙනු විස්තර</h3><strong>${money(total)}</strong></div><div class="table-wrap"><table><thead><tr><th>දිනය</th><th>රිසිට්පත</th><th>ශිෂ්‍යයා</th><th>පන්තිය</th><th>ගෙවූ මුදල</th><th>ගෙවීමේ ක්‍රමය</th></tr></thead><tbody>${payments.length?[...payments].sort((a,b)=>String(a.paidAt).localeCompare(String(b.paidAt))).map(p=>`<tr><td>${fmtDate(p.paidAt)}</td><td>${esc(p.receiptNo||p.id)}</td><td><strong>${esc(nameOf('Students',p.studentId))}</strong></td><td>${esc(classLabel(p.classId,p.seminarId))}</td><td><strong>${money(p.amount)}</strong></td><td>${esc(p.method||'—')}</td></tr>`).join(''):'<tr><td colspan="6"><div class="empty-state">මෙම මාසයේ ගනුදෙනු නැත.</div></td></tr>'}</tbody></table></div></div>`;
+}
+function drawReportChart() { const el=document.getElementById('reportChart');if(!el)return;const data=lastMonths(6).map(m=>({label:m.slice(5),value:sumPayments(monthPayments(m))}));const max=Math.max(1,...data.map(x=>x.value));el.innerHTML=`<div style="height:100%;display:flex;align-items:end;gap:12px;padding:12px 5px 4px">${data.map(x=>`<div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px"><div style="font-size:9px;color:#8c96a8">${x.value?esc(compactNumber(x.value)):'—'}</div><div style="height:${Math.max(5,x.value/max*72)}%;width:min(34px,75%);border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#53c2b2,#179c8c)"></div><small style="font-size:9px;color:#9ba4b4">${esc(x.label)}</small></div>`).join('')}</div>`; }
+function renderCards() {
+  const classes=active(records('Classes')); const classId=document.getElementById('cardClass')?.value||classes[0]?.id||'';
+  const enrolled=records('Enrollments').filter(e=>e.classId===classId&&String(e.status||'Active').toLowerCase()!=='archived').map(e=>byId('Students',e.studentId)).filter(Boolean);
+  const cl=byId('Classes',classId); const institute=state.data.tables.settings.instituteName||'Class Manager';
+  return `${pageHeader('Class Card Maker','පන්තිය තෝරා එම පන්තියේ ශිෂ්‍යයන් සඳහා මුද්‍රණය කළ හැකි කාඩ්පත් සාදන්න.',`<button class="btn btn-primary" data-action="print-page">▤ Cards Print</button>`)}
+   <div class="panel"><div class="toolbar"><div class="field" style="min-width:250px;flex:1"><label>පන්තිය තෝරන්න</label><select id="cardClass">${classes.map(c=>`<option value="${esc(c.id)}" ${c.id===classId?'selected':''}>${esc(c.className)} — ${esc(nameOf('Subjects',c.subjectId))}</option>`).join('')}</select></div><div class="inline-kpi">ශිෂ්‍යයන්<strong>${enrolled.length}</strong></div></div>
+   <div class="card-preview-grid print-area" style="margin-top:18px">${enrolled.length?enrolled.map(s=>`<div class="print-class-card"><div class="card-brand">${esc(institute)}</div><h3>${esc(s.name)}</h3><p>${esc(cl?.className||'')} · ${esc(nameOf('Subjects',cl?.subjectId))}</p><p>${esc(nameOf('Teachers',cl?.teacherId))}</p><p>${esc(cl?.day||'')} ${esc(cl?.startTime||'')}</p><p>Contact: ${esc(s.phone||s.whatsapp||'—')}</p><span class="card-id">${esc(s.id)}</span></div>`).join(''):'<div class="empty-state">තෝරාගත් පන්තියට ශිෂ්‍යයන් ඇතුළත් කර නැත.</div>'}</div></div>`;
+}
+function renderSettings() {
+  const s=state.data.tables.settings||{};
+  const users=state.data.tables.users||[];
+  return `${pageHeader('පද්ධති සැකසුම්','ආයතන තොරතුරු, Google Sheets සම්බන්ධතාවය සහ Staff ගිණුම්.',`<button class="btn btn-outline" data-action="export-backup">↓ Backup JSON</button>`)}
+   <div class="panel setting-section"><h3>ආයතන තොරතුරු</h3><form id="settingsForm"><div class="settings-grid">
+    ${settingField('instituteName','ආයතනයේ නම',s.instituteName||'')}${settingField('address','ලිපිනය',s.address||'')}${settingField('phone','දුරකථන අංකය',s.phone||'')}${settingField('whatsapp','WhatsApp අංකය',s.whatsapp||'')}${settingField('currency','මුදල් ඒකකය (උදා: LKR)',s.currency||'LKR')}${settingField('defaultTeacherShare','පෙරනිමි ගුරු ප්‍රතිශතය (%)',s.defaultTeacherShare||'25','number')}
+    </div><div class="field" style="margin-top:16px"><label>Google Apps Script Web App URL</label><input id="settingsApiUrl" type="url" value="${esc(apiUrl())}" placeholder="https://script.google.com/macros/s/.../exec"><small class="field-hint">මෙම URL එක මෙම device/browser එකේ local ලෙස සුරැකේ.</small></div><div class="action-row" style="margin-top:16px"><button class="btn btn-primary" type="submit">සැකසුම් සුරකින්න</button><button class="btn btn-outline" type="button" data-action="test-api">Connection Test</button></div></form></div>
+   <div class="panel setting-section"><h3>Staff / User Accounts</h3><p class="muted" style="font-size:10px;margin-top:-8px">Staff ගිණුම්වලට ශිෂ්‍ය, ගාස්තු, පැමිණීම සහ සම්මන්ත්‍රණ ලියාපදිංචි කාර්යයන් ලබාදේ.</p><form id="userForm"><div class="field-grid"><div class="field"><label>Username</label><input name="username" required minlength="3" placeholder="staff01"></div><div class="field"><label>Display Name</label><input name="displayName" required placeholder="Staff member"></div><div class="field"><label>Role</label><select name="role"><option value="staff">Staff</option><option value="admin">Admin</option></select></div><div class="field"><label>Password (min 8 characters)</label><input name="password" required minlength="8" type="password"></div></div><div class="action-row" style="margin-top:14px"><button class="btn btn-primary" type="submit">＋ User ගිණුම සාදන්න</button></div></form>
+    <div class="table-wrap" style="margin-top:17px"><table><thead><tr><th>Username</th><th>Display Name</th><th>Role</th><th>Created</th></tr></thead><tbody>${users.map(u=>`<tr><td><strong>${esc(u.username)}</strong></td><td>${esc(u.displayName)}</td><td><span class="badge ${u.role==='admin'?'badge-warning':'badge-neutral'}">${esc(u.role)}</span></td><td>${fmtDate(String(u.createdAt||'').slice(0,10))}</td></tr>`).join('')}</tbody></table></div>
+   </div>
+   <div class="panel setting-section"><h3>Password වෙනස් කිරීම</h3><form id="passwordForm"><div class="settings-grid"><div class="field"><label>දැනට ඇති Password</label><input name="oldPassword" type="password" required></div><div class="field"><label>අලුත් Password</label><input name="newPassword" type="password" minlength="8" required></div></div><div class="action-row" style="margin-top:14px"><button class="btn btn-outline" type="submit">Password Update</button></div></form></div>
+   <div class="panel setting-section"><h3>Local Data / Backup</h3><p class="muted" style="font-size:10px">මෙම browser එකේ තාවකාලික offline cache එකක් තබාගනී. Google Sheet එක ප්‍රධාන දත්ත ගබඩාවයි. නිතර Backup JSON ලබාගෙන තබාගන්න.</p><div class="action-row"><button class="btn btn-outline" data-action="export-backup">Backup Download</button><button class="btn btn-light" data-action="sync-now">දැන් Sync කරන්න</button></div></div>`;
+}
+function settingField(name,label,value,type='text') { return `<div class="field"><label>${label}</label><input name="${esc(name)}" value="${esc(value)}" type="${type}" ${type==='number'?'min="0" max="100"':''}></div>`; }
+
+const FIELD_SCHEMAS = {
+  Students: [
+    {name:'name',label:'ශිෂ්‍යයාගේ සම්පූර්ණ නම',required:true,full:true,placeholder:'ශිෂ්‍යයාගේ නම'},
+    {name:'grade',label:'ශ්‍රේණිය',type:'select',options:GRADES.map(x=>[x,x])},
+    {name:'guardian',label:'භාරකරුගේ නම'},
+    {name:'phone',label:'දුරකථන අංකය',type:'tel'},
+    {name:'whatsapp',label:'WhatsApp අංකය',type:'tel'},
+    {name:'school',label:'පාසල'},
+    {name:'address',label:'ලිපිනය',full:true},
+    {name:'joinedAt',label:'ලියාපදිංචි දිනය',type:'date',default:today()},
+    {name:'status',label:'තත්ත්වය',type:'select',options:[['Active','Active'],['Inactive','Inactive']]},
+    {name:'notes',label:'අමතර සටහන්',type:'textarea',full:true}
+  ],
+  Teachers: [
+    {name:'name',label:'ගුරුවරයාගේ නම',required:true,full:true},
+    {name:'phone',label:'දුරකථන අංකය',type:'tel'},
+    {name:'whatsapp',label:'WhatsApp අංකය',type:'tel'},
+    {name:'email',label:'Email',type:'email'},
+    {name:'shareType',label:'ගුරු ගෙවීම් ක්‍රමය',type:'select',options:[['percentage','ආදායමෙන් ප්‍රතිශතයක්'],['fixed','ස්ථාවර මාසික මුදල']]},
+    {name:'shareValue',label:'ප්‍රතිශතය (%) / ස්ථාවර මුදල',type:'number',required:true,default:state.data.tables.settings.defaultTeacherShare||25},
+    {name:'status',label:'තත්ත්වය',type:'select',options:[['Active','Active'],['Inactive','Inactive']]}
+  ],
+  Subjects: [
+    {name:'name',label:'විෂය නාමය',required:true},
+    {name:'teacherId',label:'ගුරුවරයා',type:'select',options:()=>active(records('Teachers')).map(t=>[t.id,t.name])},
+    {name:'grade',label:'ශ්‍රේණිය',type:'select',options:GRADES.map(x=>[x,x])},
+    {name:'fee',label:'මාසික පන්ති ගාස්තුව (රු.)',type:'number',required:true,default:0},
+    {name:'status',label:'තත්ත්වය',type:'select',options:[['Active','Active'],['Inactive','Inactive']]}
+  ],
+  Classes: [
+    {name:'className',label:'පන්තියේ නම',required:true,full:true,placeholder:'උදා: 2027 O/L විද්‍යාව - 10 ශ්‍රේණිය'},
+    {name:'subjectId',label:'විෂයය',type:'select',options:()=>active(records('Subjects')).map(s=>[s.id,s.name])},
+    {name:'teacherId',label:'ගුරුවරයා',type:'select',options:()=>active(records('Teachers')).map(t=>[t.id,t.name])},
+    {name:'grade',label:'ශ්‍රේණිය',type:'select',options:GRADES.map(x=>[x,x])},
+    {name:'type',label:'පන්ති වර්ගය',type:'select',options:[['Theory','Theory'],['Revision','Revision'],['Paper','Paper Class'],['Seminar','Seminar'],['Other','Other']]},
+    {name:'day',label:'දිනය',type:'select',options:DAYS.map(x=>[x,x])},
+    {name:'startTime',label:'ආරම්භක වේලාව',type:'time'},
+    {name:'endTime',label:'අවසන් වේලාව',type:'time'},
+    {name:'venue',label:'පන්ති ස්ථානය'},
+    {name:'fee',label:'මාසික ගාස්තුව (රු.)',type:'number',required:true,default:0},
+    {name:'startDate',label:'ආරම්භක දිනය',type:'date',default:today()},
+    {name:'status',label:'තත්ත්වය',type:'select',options:[['Active','Active'],['Inactive','Inactive']]}
+  ],
+  Seminars: [
+    {name:'title',label:'සම්මන්ත්‍රණයේ නම',required:true,full:true},
+    {name:'subjectId',label:'විෂයය',type:'select',options:()=>[['','— තෝරන්න —'],...active(records('Subjects')).map(s=>[s.id,s.name])]},
+    {name:'teacherId',label:'දේශකයා',type:'select',options:()=>[['','— තෝරන්න —'],...active(records('Teachers')).map(t=>[t.id,t.name])]},
+    {name:'date',label:'දිනය',type:'date',default:today()},
+    {name:'startTime',label:'ආරම්භක වේලාව',type:'time'},
+    {name:'endTime',label:'අවසන් වේලාව',type:'time'},
+    {name:'venue',label:'ස්ථානය'},
+    {name:'fee',label:'ලියාපදිංචි ගාස්තුව (රු.)',type:'number',required:true,default:0},
+    {name:'capacity',label:'උපරිම සහභාගී සංඛ්‍යාව',type:'number'},
+    {name:'notes',label:'සටහන්',type:'textarea',full:true},
+    {name:'status',label:'තත්ත්වය',type:'select',options:[['Active','Active'],['Inactive','Inactive']]}
+  ],
+  Payments: [
+    {name:'studentId',label:'ශිෂ්‍යයා',type:'select',required:true,options:()=>active(records('Students')).map(s=>[s.id,`${s.name} (${s.id})`]),full:true},
+    {name:'classId',label:'පන්තිය (Class fee)',type:'select',options:()=>[['','— පන්ති ගාස්තුවක් නොවේ —'],...active(records('Classes')).map(c=>[c.id,`${c.className} — ${nameOf('Subjects',c.subjectId)}`])],full:true},
+    {name:'seminarId',label:'සම්මන්ත්‍රණය (Seminar fee)',type:'select',options:()=>[['','— සම්මන්ත්‍රණ ගාස්තුවක් නොවේ —'],...active(records('Seminars')).map(s=>[s.id,s.title])],full:true},
+    {name:'month',label:'අදාළ මාසය',type:'month',required:true,default:monthNow()},
+    {name:'amount',label:'ලැබුණු මුදල (රු.)',type:'number',required:true,default:0},
+    {name:'paidAt',label:'ගෙවූ දිනය',type:'date',required:true,default:today()},
+    {name:'method',label:'ගෙවීමේ ක්‍රමය',type:'select',options:[['Cash','මුදල්'],['Bank','බැංකු'],['Online','Online Transfer'],['Other','වෙනත්']]},
+    {name:'receiptNo',label:'රිසිට්පත් අංකය'},
+    {name:'note',label:'සටහන',type:'textarea',full:true}
+  ]
+};
+
+function fieldHtml(spec, value) {
+  const v=value ?? spec.default ?? '';
+  const cls=spec.full?'field full':'field';
+  const required=spec.required?'required':'';
+  if(spec.type==='select') {
+    const raw=typeof spec.options==='function'?spec.options():(spec.options||[]);
+    const options=raw.map(item=>Array.isArray(item)?item:[item,item]);
+    return `<div class="${cls}"><label>${esc(spec.label)} ${spec.required?'<span class="required">*</span>':''}</label><select name="${esc(spec.name)}" ${required}>${options.map(([ov,ol])=>`<option value="${esc(ov)}" ${String(ov)===String(v)?'selected':''}>${esc(ol)}</option>`).join('')}</select></div>`;
+  }
+  if(spec.type==='textarea') return `<div class="${cls}"><label>${esc(spec.label)}</label><textarea name="${esc(spec.name)}" placeholder="${esc(spec.placeholder||'')}">${esc(v)}</textarea></div>`;
+  return `<div class="${cls}"><label>${esc(spec.label)} ${spec.required?'<span class="required">*</span>':''}</label><input name="${esc(spec.name)}" type="${esc(spec.type||'text')}" value="${esc(v)}" placeholder="${esc(spec.placeholder||'')}" ${required} ${spec.type==='number'?'min="0" step="0.01"':''}></div>`;
+}
+function openRecordModal(table,id='') {
+  const schema=FIELD_SCHEMAS[table]; if(!schema) return;
+  const record=id?byId(table,id):null;
+  const titleMap={Students:record?'ශිෂ්‍ය තොරතුරු සංශෝධනය':'නව ශිෂ්‍ය ලියාපදිංචිය',Teachers:record?'ගුරු තොරතුරු සංශෝධනය':'නව ගුරුවරයෙක්',Subjects:record?'විෂය සංශෝධනය':'නව විෂයයක්',Classes:record?'පන්ති තොරතුරු සංශෝධනය':'නව පන්තියක්',Seminars:record?'සම්මන්ත්‍රණය සංශෝධනය':'නව සම්මන්ත්‍රණය',Payments:'පන්ති ගාස්තු ලබාගැනීම'};
+  const prefix={Students:'STU',Teachers:'TCH',Subjects:'SUB',Classes:'CLS',Seminars:'SEM',Payments:'PAY'}[table];
+  const values=schema.map(f=>fieldHtml(f,record?.[f.name]));
+  showModal(titleMap[table]||table,`<form id="recordForm"><div class="field-grid">${values.join('')}</div><p id="modalError" class="form-error"></p><div class="modal-foot"><button type="button" class="btn btn-light" data-action="close-modal">අවලංගු</button><button type="submit" class="btn btn-primary">සුරකින්න</button></div></form>`);
+  const form=document.getElementById('recordForm');
+  form.addEventListener('submit',async e=>{
+    e.preventDefault(); const button=form.querySelector('[type=submit]'); button.disabled=true;
+    const data=Object.fromEntries(new FormData(form).entries());
+    const newRecord={...(record||{}),...data,id:record?.id||uid(prefix),status:data.status||record?.status||'Active'};
+    try {
+      if(table==='Students'&&!data.name.trim()) throw new Error('ශිෂ්‍යයාගේ නම ඇතුළත් කරන්න.');
+      if(table==='Payments'&&Number(data.amount)<=0) throw new Error('ගෙවූ මුදල 0 ට වැඩි විය යුතුය.');
+      if(table==='Payments'&&!data.classId&&!data.seminarId) throw new Error('පන්තියක් හෝ සම්මන්ත්‍රණයක් තෝරන්න.');
+      await saveRecord(table,newRecord,{success:table==='Payments'?'ගෙවීම සටහන් කළා.':'දත්ත සුරැකිණි.'});
+      closeModal();
+    } catch(err) { document.getElementById('modalError').textContent=err.message; button.disabled=false; }
+  });
+  if(table==='Payments') {
+    const classSelect=form.elements.classId; const seminarSelect=form.elements.seminarId; const amount=form.elements.amount;
+    classSelect?.addEventListener('change',()=>{const c=byId('Classes',classSelect.value);if(classSelect.value&&seminarSelect)seminarSelect.value='';if(c&&(!amount.value||Number(amount.value)===0))amount.value=c.fee||0;});
+    seminarSelect?.addEventListener('change',()=>{const s=byId('Seminars',seminarSelect.value);if(seminarSelect.value&&classSelect)classSelect.value='';if(s&&(!amount.value||Number(amount.value)===0))amount.value=s.fee||0;});
+    const studentSelect=form.elements.studentId;
+    if(record?.studentId) studentSelect.value=record.studentId;
+  }
+}
+function showModal(title,body) {
+  document.getElementById('modalRoot').innerHTML=`<div class="modal-backdrop" data-action="backdrop"><div class="modal-card"><div class="modal-head"><h3>${esc(title)}</h3><button class="modal-close" type="button" data-action="close-modal">✕</button></div><div class="modal-body">${body}</div></div></div>`;
+}
+function closeModal(){document.getElementById('modalRoot').innerHTML='';}
+function openEnrollmentModal(classId) {
+  const c=byId('Classes',classId); if(!c)return;
+  const enrolled=records('Enrollments').filter(e=>e.classId===classId).map(e=>e.studentId);
+  const available=active(records('Students')).filter(s=>!enrolled.includes(s.id));
+  showModal('පන්තියට ශිෂ්‍යයෙක් ඇතුළත් කරන්න',`<form id="enrollForm"><div class="field"><label>පන්තිය</label><input readonly value="${esc(c.className)}"></div><div class="field" style="margin-top:13px"><label>ශිෂ්‍යයා තෝරන්න</label><select name="studentId" required>${available.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} — ${esc(s.id)}</option>`).join('')}</select></div>${available.length?'':'<p class="form-error">ලියාපදිංචි කළ හැකි නව ශිෂ්‍යයන් නැත. පළමුව ශිෂ්‍යයෙක් ඇතුළත් කරන්න.</p>'}<div class="modal-foot"><button type="button" class="btn btn-light" data-action="close-modal">අවලංගු</button><button type="submit" class="btn btn-primary" ${available.length?'':'disabled'}>පන්තියට ඇතුළත් කරන්න</button></div></form>`);
+  document.getElementById('enrollForm').addEventListener('submit',async e=>{e.preventDefault();const studentId=new FormData(e.target).get('studentId');const record={id:uid('ENR'),studentId,classId,enrolledAt:today(),status:'Active',source:'Class Register'};await saveRecord('Enrollments',record);closeModal();});
+}
+function openSeminarRegisterModal(seminarId) {
+  const s=byId('Seminars',seminarId);if(!s)return;
+  const regs=records('SeminarRegistrations').filter(r=>r.seminarId===seminarId).map(r=>r.studentId);
+  const available=active(records('Students')).filter(st=>!regs.includes(st.id));
+  showModal('සම්මන්ත්‍රණ නව ශිෂ්‍ය ලියාපදිංචිය',`<form id="seminarRegForm"><div class="field"><label>සම්මන්ත්‍රණය</label><input readonly value="${esc(s.title)}"></div><div class="field" style="margin-top:13px"><label>ශිෂ්‍යයා</label><select name="studentId" required>${available.map(st=>`<option value="${esc(st.id)}">${esc(st.name)} — ${esc(st.id)}</option>`).join('')}</select></div><div class="field-grid" style="margin-top:13px"><div class="field"><label>ලියාපදිංචි ගාස්තුව ගෙවා තිබේද?</label><select name="feePaid"><option value="No">නැත</option><option value="Yes">ඔව්</option></select></div><div class="field"><label>ගෙවූ මුදල (රු.)</label><input name="amount" type="number" min="0" step="0.01" value="${esc(s.fee||0)}"></div><div class="field"><label>ගෙවීමේ ක්‍රමය</label><select name="method"><option value="Cash">මුදල්</option><option value="Bank">බැංකු</option><option value="Online">Online Transfer</option></select></div><div class="field"><label>රිසිට්පත් අංකය</label><input name="receiptNo" placeholder="Optional"></div></div>${available.length?'':'<p class="form-error">ලියාපදිංචි කළ හැකි ශිෂ්‍යයන් නැත. පළමුව ශිෂ්‍යයෙක් ඇතුළත් කරන්න.</p>'}<div class="modal-foot"><button type="button" class="btn btn-light" data-action="close-modal">අවලංගු</button><button type="submit" class="btn btn-primary" ${available.length?'':'disabled'}>ලියාපදිංචි කරන්න</button></div></form>`);
+  document.getElementById('seminarRegForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const studentId=f.get('studentId');let paymentId='';if(f.get('feePaid')==='Yes'){const amount=Number(f.get('amount')||s.fee||0);if(amount<=0){toast('ගෙවූ මුදල ඇතුළත් කරන්න.','error');return;}paymentId=uid('PAY');await saveRecord('Payments',{id:paymentId,studentId,classId:'',seminarId,month:monthNow(),amount,paidAt:today(),method:f.get('method'),receiptNo:f.get('receiptNo'),note:'Seminar registration fee'});}await saveRecord('SeminarRegistrations',{id:uid('SRG'),seminarId,studentId,registeredAt:today(),feePaid:f.get('feePaid'),paymentId,status:'Active'});closeModal();});
+}
+
+function openWhatsApp(number, message) {
+  let digits=String(number||'').replace(/\D/g,'');
+  if(digits.startsWith('0'))digits='94'+digits.slice(1);
+  if(!digits || digits.length<10){toast('WhatsApp අංකය ඇතුළත් කර නැත හෝ වැරදියි.','error');return;}
+  const url=`https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+  window.open(url,'_blank','noopener');
+}
+function sendStudentWhatsApp(id) {
+  const s=byId('Students',id); if(!s)return;
+  const institute=state.data.tables.settings.instituteName||'අපගේ ආයතනය';
+  openWhatsApp(s.whatsapp||s.phone,`ආයුබෝවන් ${s.guardian||s.name},\n${institute} වෙතින් ඔබට දැනුම්දීමකි.\nශිෂ්‍යයා: ${s.name}\nලියාපදිංචි අංකය: ${s.id}`);
+}
+function sendPaymentWhatsApp(id) {
+  const p=byId('Payments',id);if(!p)return;
+  const s=byId('Students',p.studentId);if(!s)return;
+  const institute=state.data.tables.settings.instituteName||'ආයතනය';
+  openWhatsApp(s.whatsapp||s.phone,`ආයුබෝවන් ${s.guardian||s.name},\n${institute}\nපන්ති ගාස්තු ගෙවීම සටහන් කරන ලදී.\nශිෂ්‍යයා: ${s.name}\nපන්තිය: ${classLabel(p.classId,p.seminarId)}\nමාසය: ${p.month}\nමුදල: ${money(p.amount)}\nරිසිට්පත් අංකය: ${p.receiptNo||p.id}\nස්තුතියි.`);
+}
+function printReceipt(id) {
+  const p=byId('Payments',id);if(!p)return;
+  const s=byId('Students',p.studentId)||{};const c=byId('Classes',p.classId)||{};const seminar=byId('Seminars',p.seminarId)||{};const settings=state.data.tables.settings||{};
+  const win=window.open('','_blank','width=700,height=700');if(!win){toast('Print window blocked. Allow pop-ups.','error');return;}
+  win.document.write(`<!doctype html><html><head><title>Receipt ${esc(p.receiptNo||p.id)}</title><style>body{font-family:Arial,sans-serif;padding:35px;color:#182033}h1{font-size:22px;margin:0 0 7px}.muted{color:#697386;font-size:12px}.line{border-top:1px solid #ddd;margin:20px 0}.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;font-size:14px}.total{font-size:20px;font-weight:bold;margin-top:20px;text-align:right}.foot{margin-top:45px;color:#7a8496;font-size:11px;text-align:center}@media print{button{display:none}}</style></head><body><h1>${esc(settings.instituteName||'Class Manager')}</h1><div class="muted">${esc(settings.address||'')} · ${esc(settings.phone||'')}</div><div class="line"></div><h2>PAYMENT RECEIPT</h2><div class="muted">Receipt: ${esc(p.receiptNo||p.id)} · Date: ${fmtDate(p.paidAt)}</div><div class="row"><span>Student</span><b>${esc(s.name||'')}</b></div><div class="row"><span>Student ID</span><b>${esc(s.id||'')}</b></div><div class="row"><span>Class / Seminar</span><b>${esc(c.className||seminar.title||'')}</b></div><div class="row"><span>Month</span><b>${esc(p.month||'')}</b></div><div class="row"><span>Payment method</span><b>${esc(p.method||'Cash')}</b></div><div class="total">${money(p.amount)}</div><div class="foot">Thank you for your payment.</div><script>window.onload=()=>window.print();<\/script></body></html>`);
+  win.document.close();
+}
+function downloadFile(filename,content,mime='application/json') {
+  const blob=new Blob([content],{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportBackup() {
+  const backup={app:'Class Management System',version:1,exportedAt:new Date().toISOString(),data:state.data};
+  downloadFile(`class-manager-backup-${today()}.json`,JSON.stringify(backup,null,2));
+  toast('Backup JSON සූදානම්.','success');
+}
+function exportPaymentsCsv() {
+  const month=document.getElementById('reportMonth')?.value||monthNow();
+  const rows=monthPayments(month);
+  const header=['Receipt No','Student','Student ID','Class','Month','Paid Date','Amount','Method'];
+  const body=rows.map(p=>[p.receiptNo||p.id,nameOf('Students',p.studentId),p.studentId,classLabel(p.classId,p.seminarId),p.month,p.paidAt,p.amount,p.method]);
+  const csv=[header,...body].map(row=>row.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  downloadFile(`class-fees-${month}.csv`,'\ufeff'+csv,'text/csv;charset=utf-8');
+}
+async function saveAttendanceBatch(classId,date) {
+  const rows=[...document.querySelectorAll('.attendance-row')];
+  const recordsToSave=[];
+  for(const row of rows){
+    const studentId=row.querySelector('[data-student]')?.dataset.student;
+    const chosen=row.querySelector('.att-choice.selected');
+    if(!chosen){toast('සියලුම ශිෂ්‍යයන් සඳහා Present / Absent / Late තෝරන්න.','error');return;}
+    const existing=records('Attendance').find(a=>a.classId===classId&&a.studentId===studentId&&a.date===date);
+    recordsToSave.push({id:existing?.id||`ATT-${classId}-${studentId}-${date}`,classId,studentId,date,status:chosen.dataset.status,markedBy:currentUser()?.displayName||'',note:''});
+  }
+  if(!recordsToSave.length){toast('ශිෂ්‍ය ලැයිස්තුව හිස්ය.','error');return;}
+  recordsToSave.forEach(rec=>{
+    const arr=state.data.tables.Attendance;const i=arr.findIndex(x=>x.id===rec.id);if(i>=0)arr[i]={...arr[i],...rec};else arr.unshift(rec);
+  });
+  writeStore(STORE.cache,state.data);
+  const job={action:'saveAttendanceBatch',records:recordsToSave,token:state.session?.token};
+  if(!navigator.onLine){state.queue.push(job);writeStore(STORE.queue,state.queue);updateSyncBanner();toast('පැමිණීම Offline ලෙස සුරැකිණි.','success');return;}
+  try{await postApi(job);await refreshData(true);renderPage();toast('පැමිණීම සාර්ථකව සුරැකිණි.','success');}
+  catch(err){state.queue.push(job);writeStore(STORE.queue,state.queue);updateSyncBanner();toast(`Local save කළා. Sync අවශ්‍යයි: ${err.message}`);}
+}
+
+function handlePageClick(event) {
+  const button=event.target.closest('[data-action],[data-page]');if(!button)return;
+  if(button.dataset.page){navigate(button.dataset.page);return;}
+  const action=button.dataset.action;const table=button.dataset.table;const id=button.dataset.id;
+  switch(action){
+    case 'open-student': openRecordModal('Students'); break;
+    case 'new': openRecordModal(table); break;
+    case 'edit': openRecordModal(table,id); break;
+    case 'archive': archiveRecord(table,id); break;
+    case 'enroll': openEnrollmentModal(id); break;
+    case 'seminar-register': openSeminarRegisterModal(id); break;
+    case 'close-modal': closeModal(); break;
+    case 'whatsapp-student': sendStudentWhatsApp(id); break;
+    case 'payment-whatsapp': sendPaymentWhatsApp(id); break;
+    case 'receipt': printReceipt(id); break;
+    case 'print-page': window.print(); break;
+    case 'export-csv': exportPaymentsCsv(); break;
+    case 'export-backup': exportBackup(); break;
+    case 'sync-now': syncQueue(); break;
+    case 'test-api': testApi(); break;
+    case 'apply-report': renderPage(); break;
+    case 'load-attendance': {
+      const cls=document.getElementById('attendanceClass')?.value||'';const date=document.getElementById('attendanceDate')?.value||today();
+      state.selectedAttendance={classId:cls,date};document.getElementById('attendanceRoster').innerHTML=attendanceRosterHtml(cls,date);break;
+    }
+    case 'att-mark': {
+      const row=button.closest('.attendance-row');row.querySelectorAll('.att-choice').forEach(x=>x.classList.remove('selected','present','absent','late'));
+      button.classList.add('selected',button.dataset.status);break;
+    }
+    case 'save-attendance': saveAttendanceBatch(button.dataset.class,button.dataset.date); break;
+    case 'print-attendance': window.print();break;
+    case 'backdrop': if(event.target===button)closeModal();break;
+  }
+}
+function navigate(page) {
+  if(!isAdmin()&&['teachers','subjects','classes','reports','cards','settings'].includes(page))return;
+  state.page=page;renderPage();document.getElementById('sidebar').classList.remove('open');window.scrollTo(0,0);
+}
+async function testApi() {
+  const input=document.getElementById('settingsApiUrl'); if(input&&input.value.trim()){state.config.apiUrl=input.value.trim();writeStore(STORE.config,state.config);}
+  try{const result=await getApi('ping');toast(result.message||'Connection OK','success');}
+  catch(err){toast(err.message,'error');}
+}
+
+// Global UI event wiring
+
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=document.getElementById('loginButton');btn.disabled=true;setLoginMessage('Connecting to Google Sheets...');
+  try{await login(document.getElementById('loginUsername').value,document.getElementById('loginPassword').value,document.getElementById('loginApiUrl').value);setLoginMessage('');}
+  catch(err){setLoginMessage(err.message);}
+  finally{btn.disabled=false;}
+});
+document.getElementById('offlineButton').addEventListener('click',()=>{
+  if(!state.session?.user){setLoginMessage('Offline session එකක් නැත. මුලින් Online login වන්න.');return;}
+  showApp();toast('Offline Mode: නව දත්ත Internet ලැබුණු පසු Sync වේ.');
+});
+document.getElementById('logoutButton').addEventListener('click',logout);
+document.getElementById('mainNav').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)navigate(b.dataset.page);});
+document.getElementById('pageContent').addEventListener('click',handlePageClick);
+document.getElementById('modalRoot').addEventListener('click',handlePageClick);
+document.getElementById('pageContent').addEventListener('input',e=>{
+  if(e.target.id==='studentSearch'||e.target.id==='genericSearch'){
+    const q=e.target.value.toLowerCase();document.querySelectorAll('#pageContent tbody tr[data-search]').forEach(row=>row.classList.toggle('hidden',!row.dataset.search.includes(q)));
+  }
+  if(e.target.id==='feeMonth') filterFees();
+});
+document.getElementById('pageContent').addEventListener('change',e=>{
+  if(e.target.id==='feeMonth')filterFees();
+  if(e.target.id==='cardClass')renderPage();
+});
+function filterFees(){const month=document.getElementById('feeMonth')?.value||'';document.querySelectorAll('#feeRows tr[data-month]').forEach(row=>row.classList.toggle('hidden',!!month&&row.dataset.month!==month));}
+document.getElementById('menuToggle').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
+document.getElementById('pageContent').addEventListener('submit',async e=>{
+  if(e.target.id==='settingsForm'){
+    e.preventDefault();const fd=new FormData(e.target);const settings=Object.fromEntries(fd.entries());
+    const newUrl=document.getElementById('settingsApiUrl').value.trim();if(newUrl) {state.config.apiUrl=newUrl;writeStore(STORE.config,state.config);}
+    try{await postApi({action:'saveSettings',token:state.session.token,settings});await refreshData(true);updateChrome();renderPage();toast('ආයතන සැකසුම් සුරැකිණි.','success');}catch(err){toast(err.message,'error');}
+  }
+  if(e.target.id==='userForm'){
+    e.preventDefault();const values=Object.fromEntries(new FormData(e.target).entries());
+    try{await postApi({action:'createUser',token:state.session.token,...values});await refreshData(true);renderPage();toast('User ගිණුම සාර්ථකව සාදන ලදී.','success');}catch(err){toast(err.message,'error');}
+  }
+  if(e.target.id==='passwordForm'){
+    e.preventDefault();const values=Object.fromEntries(new FormData(e.target).entries());
+    try{await postApi({action:'changePassword',token:state.session.token,...values});e.target.reset();toast('Password වෙනස් කළා.','success');}catch(err){toast(err.message,'error');}
+  }
+});
+window.addEventListener('online',()=>{state.online=true;updateChrome();if(document.getElementById('loginView').classList.contains('hidden')===false)document.getElementById('offlineButton').classList.add('hidden');if(state.session?.token)syncQueue();});
+window.addEventListener('offline',()=>{state.online=false;updateChrome();if(state.session?.user&&document.getElementById('loginView').classList.contains('hidden')===false)document.getElementById('offlineButton').classList.remove('hidden');toast('Offline mode: දත්ත device එකේ තාවකාලිකව සුරැකේ.');});
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();state.installPrompt=event;document.getElementById('installButton').classList.remove('hidden');});
+document.getElementById('installButton').addEventListener('click',async()=>{if(!state.installPrompt)return;state.installPrompt.prompt();await state.installPrompt.userChoice;state.installPrompt=null;document.getElementById('installButton').classList.add('hidden');});
+
+// Start screen and service worker
+if ('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker registration failed',err)));
+document.getElementById('loginApiUrl').value=apiUrl();
+if(state.session?.user&&!navigator.onLine)document.getElementById('offlineButton').classList.remove('hidden');
+updateSyncBanner();
+
+  </script>
+</body>
+</html>
