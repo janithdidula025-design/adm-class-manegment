@@ -79,11 +79,12 @@ button.user-chip:hover .avatar{background:#dfe4ff}
         <button class="nav-link" data-page="attendance"><span class="nav-icon">✓</span> පැමිණීම</button>
         <button class="nav-link" data-page="timetable"><span class="nav-icon">◷</span> කාලසටහන</button>
         <button class="nav-link" data-page="reports" data-admin="true"><span class="nav-icon">▥</span> වාර්තා</button>
+        <button class="nav-link" data-page="finance" data-admin="true"><span class="nav-icon">⇅</span> ආදායම් / වියදම්</button>
         <button class="nav-link" data-page="cards" data-admin="true"><span class="nav-icon">▧</span> Class Card Maker</button>
       </nav>
       <div class="sidebar-bottom">
         <button class="nav-link" data-page="settings" data-admin="true"><span class="nav-icon">⚙</span> Settings</button>
-        <div class="sidebar-help"><span class="help-bubble">i</span><div><strong>Help Center</strong><small>System guide & support</small></div></div>
+        <button type="button" class="sidebar-help" data-action="help" style="width:calc(100% - 8px);text-align:left;color:inherit;cursor:pointer"><span class="help-bubble">i</span><div><strong>Help Center</strong><small>System guide & support</small></div></button>
         <button id="logoutButton" class="logout-link">↪  Logout</button>
       </div>
     </aside>
@@ -116,7 +117,7 @@ const STORE = {
 };
 const DAYS = ['සඳුදා','අඟහරුවාදා','බදාදා','බ්‍රහස්පතින්දා','සිකුරාදා','සෙනසුරාදා','ඉරිදා'];
 const GRADES = ['1 ශ්‍රේණිය','2 ශ්‍රේණිය','3 ශ්‍රේණිය','4 ශ්‍රේණිය','5 ශ්‍රේණිය','6 ශ්‍රේණිය','7 ශ්‍රේණිය','8 ශ්‍රේණිය','9 ශ්‍රේණිය','10 ශ්‍රේණිය','11 ශ්‍රේණිය','12 ශ්‍රේණිය','13 ශ්‍රේණිය','වෙනත්'];
-const EMPTY_TABLES = ['Students','Teachers','Subjects','Classes','Seminars','Enrollments','SeminarRegistrations','Payments','Attendance'];
+const EMPTY_TABLES = ['Students','Teachers','Subjects','Classes','Seminars','Enrollments','SeminarRegistrations','Payments','Attendance','Finance'];
 const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxcMqhOOOzrvrg5igoOEAoUGw6gD2SoWGoHn77Be8mFAzVIsGHjMBijWITgtSm0XHlT_Q/exec';
 
 const state = {
@@ -417,9 +418,9 @@ function renderPage() {
     dashboard: ['Dashboard', renderDashboard], students: ['ශිෂ්‍ය ලියාපදිංචිය', renderStudents],
     teachers: ['ගුරුවරු', renderTeachers], subjects: ['විෂයයන්', renderSubjects], classes: ['පන්ති කළමනාකරණය', renderClasses],
     seminars: ['සම්මන්ත්‍රණ', renderSeminars], fees: ['පන්ති ගාස්තු', renderFees], attendance: ['පැමිණීම සටහන් කිරීම', renderAttendance],
-    timetable: ['කාලසටහන', renderTimetable], reports: ['වාර්තා', renderReports], cards: ['Class Card Maker', renderCards], settings: ['පද්ධති සැකසුම්', renderSettings]
+    timetable: ['කාලසටහන', renderTimetable], reports: ['වාර්තා', renderReports], finance: ['ආදායම් / වියදම්', renderFinance], cards: ['Class Card Maker', renderCards], settings: ['පද්ධති සැකසුම්', renderSettings]
   };
-  if (!pages[state.page] || (!isAdmin() && ['teachers','subjects','classes','reports','cards','settings'].includes(state.page))) state.page = 'dashboard';
+  if (!pages[state.page] || (!isAdmin() && ['teachers','subjects','classes','reports','finance','cards','settings'].includes(state.page))) state.page = 'dashboard';
   const [title, renderer] = pages[state.page];
   document.getElementById('pageHeading').textContent = title;
   document.querySelectorAll('.nav-link[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === state.page));
@@ -542,23 +543,18 @@ function renderReports() {
   const grouped={}; payments.forEach(p=>{const label=classLabel(p.classId,p.seminarId);grouped[label]=(grouped[label]||0)+Number(p.amount||0);});
   const groupRows=Object.entries(grouped).sort((a,b)=>b[1]-a[1]);
   const activeStudents=active(records('Students')).length;
-  const teacherShares=active(records('Teachers')).map(t=>{
-    const classIds=records('Classes').filter(c=>c.teacherId===t.id).map(c=>c.id);
-    const seminarIds=records('Seminars').filter(c=>c.teacherId===t.id).map(c=>c.id);
-    const income=payments.filter(p=>classIds.includes(p.classId)||seminarIds.includes(p.seminarId)).reduce((s,p)=>s+Number(p.amount||0),0);
-    const payout=t.shareType==='fixed'?Number(t.shareValue||0):income*Number(t.shareValue||state.data.tables.settings.defaultTeacherShare||25)/100;
-    return {teacher:t,income,payout};
-  });
+  const summary=monthSummary(month);
   const methodTotals={};payments.forEach(p=>{const key=p.method||'Other';methodTotals[key]=(methodTotals[key]||0)+Number(p.amount||0);});
   const pieColors=['#5265df','#18a894','#e6a447','#d86479','#8792a8'];
   let pieCursor=0;const pieParts=Object.entries(methodTotals).map(([name,value],i)=>{const start=pieCursor;pieCursor+=total?value/total*100:0;return {name,value,color:pieColors[i%pieColors.length],start,end:pieCursor};});
   const pieStyle=pieParts.length?`conic-gradient(${pieParts.map(x=>`${x.color} ${x.start}% ${x.end}%`).join(',')})`:'#eef0f5';
-  return `${pageHeader('මාසික වාර්තා','ආදායම්, පන්ති අනුව ලැබීම් සහ ගුරු ගෙවීම් සාරාංශය.',`<button class="btn btn-outline" data-action="export-csv">↓ CSV Export</button><button class="btn btn-primary" data-action="print-page">▤ PDF / Print</button>`)}
+  return `${pageHeader('මාසික වාර්තා','ආදායම්, පන්ති අනුව ලැබීම් සහ ගුරු ගෙවීම් සාරාංශය.',`<button class="btn btn-outline" data-action="export-csv">↓ CSV Export</button><button class="btn btn-outline" data-action="print-page">▤ Print</button><button class="btn btn-primary" data-action="a4-report" data-month="${esc(month)}">▤ A4 ආදායම්/වියදම් වාර්තාව</button>`)}
    <div class="panel"><div class="report-filters"><label style="font-size:10px;font-weight:700">වාර්තා මාසය</label><input type="month" id="reportMonth" value="${esc(month)}"><button class="btn btn-light" data-action="apply-report">Apply</button></div></div>
    <div class="stats-grid" style="margin-top:15px">${statCard('මාසික ආදායම',money(total),'＄',`${payments.length} ගෙවීම්`)}${statCard('සක්‍රීය ශිෂ්‍යයන්',activeStudents,'♙','දැනට ලියාපදිංචි')}${statCard('මෙම මාසයේ ගෙවීම්',payments.length,'▤','Payment records')}${statCard('පන්ති ගණන',active(records('Classes')).length,'▣','සක්‍රීය පන්ති')}</div>
+   ${summaryPanelHtml(summary)}
    <div class="report-layout"><div class="chart-card"><div class="panel-head"><div><h3>පසුගිය මාස 6 ආදායම</h3><p>Google Sheets ගෙවීම් දත්ත අනුව</p></div></div><div id="reportChart" class="mini-chart"></div></div><div class="panel"><div class="panel-head"><div><h3>පන්ති අනුව ලැබීම්</h3><p>${esc(month)} මාසය</p></div></div><div class="bar-list">${groupRows.length?groupRows.map(([label,val])=>`<div class="bar-item"><span>${esc(label)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.max(1,val/Math.max(1,...groupRows.map(x=>x[1]))*100)}%"></div></div><span class="bar-value">${compactNumber(val)}</span></div>`).join(''):'<div class="empty-state">මෙම මාසයේ ගෙවීම් නැත.</div>'}</div></div></div>
    <div class="panel" style="margin-top:15px"><div class="panel-head"><div><h3>ගෙවීම් ක්‍රම අනුව ආදායම</h3><p>${esc(month)} මාසයේ Pie Chart සාරාංශය</p></div></div><div class="pie-layout"><div class="pie-chart" style="background:${pieStyle}"><div><strong>${compactNumber(total)}</strong><small>Total</small></div></div><div class="pie-legend">${pieParts.length?pieParts.map(x=>`<div><span class="legend-dot" style="background:${x.color}"></span><span>${esc(x.name)}</span><b>${money(x.value)}</b></div>`).join(''):'<div class="empty-state">දත්ත නැත.</div>'}</div></div></div>
-   <div class="table-card" style="margin-top:15px"><div class="table-toolbar"><h3>ගුරු ගෙවීම් ඇස්තමේන්තුව</h3><span class="badge badge-neutral">${esc(month)}</span></div><div class="table-wrap"><table><thead><tr><th>ගුරුවරයා</th><th>මෙම මාසයේ පන්ති ආදායම</th><th>ගෙවීම් ක්‍රමය</th><th>ගෙවිය යුතු මුදල</th></tr></thead><tbody>${teacherShares.length?teacherShares.map(x=>`<tr><td><strong>${esc(x.teacher.name)}</strong></td><td>${money(x.income)}</td><td>${x.teacher.shareType==='fixed'?'ස්ථාවර මාසික මුදල':'ආදායමෙන් '+esc(x.teacher.shareValue||25)+'%'}</td><td><strong>${money(x.payout)}</strong></td></tr>`).join(''):'<tr><td colspan="4"><div class="empty-state">ගුරුවරුන් ඇතුළත් කර නැත.</div></td></tr>'}</tbody></table></div><div class="field-hint" style="padding:12px 17px">සටහන: ප්‍රතිශත ක්‍රමය පන්ති ආදායමෙන් ගණනය වේ. ස්ථාවර මුදල යනු ගුරුවරයාට මාසිකව නියම කළ මුදලයි.</div></div>
+   ${teacherTableHtml(summary,month)}
    <div class="table-card" style="margin-top:15px"><div class="table-toolbar"><h3>මාසික ගනුදෙනු විස්තර</h3><strong>${money(total)}</strong></div><div class="table-wrap"><table><thead><tr><th>දිනය</th><th>රිසිට්පත</th><th>ශිෂ්‍යයා</th><th>පන්තිය</th><th>ගෙවූ මුදල</th><th>ගෙවීමේ ක්‍රමය</th></tr></thead><tbody>${payments.length?[...payments].sort((a,b)=>String(a.paidAt).localeCompare(String(b.paidAt))).map(p=>`<tr><td>${fmtDate(p.paidAt)}</td><td>${esc(p.receiptNo||p.id)}</td><td><strong>${esc(nameOf('Students',p.studentId))}</strong></td><td>${esc(classLabel(p.classId,p.seminarId))}</td><td><strong>${money(p.amount)}</strong></td><td>${esc(p.method||'—')}</td></tr>`).join(''):'<tr><td colspan="6"><div class="empty-state">මෙම මාසයේ ගනුදෙනු නැත.</div></td></tr>'}</tbody></table></div></div>`;
 }
 function drawReportChart() { const el=document.getElementById('reportChart');if(!el)return;const data=lastMonths(6).map(m=>({label:m.slice(5),value:sumPayments(monthPayments(m))}));const max=Math.max(1,...data.map(x=>x.value));el.innerHTML=`<div style="height:100%;display:flex;align-items:end;gap:12px;padding:12px 5px 4px">${data.map(x=>`<div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px"><div style="font-size:9px;color:#8c96a8">${x.value?esc(compactNumber(x.value)):'—'}</div><div style="height:${Math.max(5,x.value/max*72)}%;width:min(34px,75%);border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#53c2b2,#179c8c)"></div><small style="font-size:9px;color:#9ba4b4">${esc(x.label)}</small></div>`).join('')}</div>`; }
@@ -586,6 +582,14 @@ function renderSettings() {
 function settingField(name,label,value,type='text') { return `<div class="field"><label>${label}</label><input name="${esc(name)}" value="${esc(value)}" type="${type}" ${type==='number'?'min="0" max="100"':''}></div>`; }
 
 const FIELD_SCHEMAS = {
+  Finance: [
+    {name:'type',label:'වර්ගය',type:'select',required:true,options:[['Expense','වියදමක් (Expense)'],['Income','අමතර ආදායමක් (Income)']]},
+    {name:'date',label:'දිනය',type:'date',required:true,default:()=>today()},
+    {name:'category',label:'කාණ්ඩය',type:'select',options:()=>Object.entries(FIN_CATS)},
+    {name:'amount',label:'මුදල (රු.)',type:'number',required:true,default:0},
+    {name:'description',label:'විස්තරය',required:true,full:true},
+    {name:'note',label:'සටහන',type:'textarea',full:true}
+  ],
   Students: [
     {name:'name',label:'ශිෂ්‍යයාගේ සම්පූර්ණ නම',required:true,full:true,placeholder:'ශිෂ්‍යයාගේ නම'},
     {name:'grade',label:'ශ්‍රේණිය',type:'select',options:GRADES.map(x=>[x,x])},
@@ -605,6 +609,7 @@ const FIELD_SCHEMAS = {
     {name:'email',label:'Email',type:'email'},
     {name:'shareType',label:'ගුරු ගෙවීම් ක්‍රමය',type:'select',options:[['percentage','ආදායමෙන් ප්‍රතිශතයක්'],['fixed','ස්ථාවර මාසික මුදල']]},
     {name:'shareValue',label:'ප්‍රතිශතය (%) / ස්ථාවර මුදල',type:'number',required:true,default:()=>state.data.tables.settings.defaultTeacherShare||25},
+    {name:'commissionPct',label:'ආයතනය ගන්නා ප්‍රතිශතය (%) — හිස් නම් පරණ ක්‍රමය',type:'number'},
     {name:'status',label:'තත්ත්වය',type:'select',options:[['Active','Active'],['Inactive','Inactive']]}
   ],
   Subjects: [
@@ -670,8 +675,8 @@ function fieldHtml(spec, value) {
 function openRecordModal(table,id='') {
   const schema=FIELD_SCHEMAS[table]; if(!schema) return;
   const record=id?byId(table,id):null;
-  const titleMap={Students:record?'ශිෂ්‍ය තොරතුරු සංශෝධනය':'නව ශිෂ්‍ය ලියාපදිංචිය',Teachers:record?'ගුරු තොරතුරු සංශෝධනය':'නව ගුරුවරයෙක්',Subjects:record?'විෂය සංශෝධනය':'නව විෂයයක්',Classes:record?'පන්ති තොරතුරු සංශෝධනය':'නව පන්තියක්',Seminars:record?'සම්මන්ත්‍රණය සංශෝධනය':'නව සම්මන්ත්‍රණය',Payments:'පන්ති ගාස්තු ලබාගැනීම'};
-  const prefix={Students:'STU',Teachers:'TCH',Subjects:'SUB',Classes:'CLS',Seminars:'SEM',Payments:'PAY'}[table];
+  const titleMap={Students:record?'ශිෂ්‍ය තොරතුරු සංශෝධනය':'නව ශිෂ්‍ය ලියාපදිංචිය',Teachers:record?'ගුරු තොරතුරු සංශෝධනය':'නව ගුරුවරයෙක්',Subjects:record?'විෂය සංශෝධනය':'නව විෂයයක්',Classes:record?'පන්ති තොරතුරු සංශෝධනය':'නව පන්තියක්',Seminars:record?'සම්මන්ත්‍රණය සංශෝධනය':'නව සම්මන්ත්‍රණය',Payments:'පන්ති ගාස්තු ලබාගැනීම',Finance:record?'සටහන සංශෝධනය':'ආදායම් / වියදම් සටහනක්'};
+  const prefix={Students:'STU',Teachers:'TCH',Subjects:'SUB',Classes:'CLS',Seminars:'SEM',Payments:'PAY',Finance:'FIN'}[table];
   const values=schema.map(f=>fieldHtml(f,record?.[f.name]));
   showModal(titleMap[table]||table,`<form id="recordForm"><div class="field-grid">${values.join('')}</div><p id="modalError" class="form-error"></p><div class="modal-foot"><button type="button" class="btn btn-light" data-action="close-modal">අවලංගු</button><button type="submit" class="btn btn-primary">සුරකින්න</button></div></form>`);
   const form=document.getElementById('recordForm');
@@ -683,6 +688,7 @@ function openRecordModal(table,id='') {
     try {
       if(table==='Students'&&!data.name.trim()) throw new Error('ශිෂ්‍යයාගේ නම ඇතුළත් කරන්න.');
       if(table==='Payments'&&Number(data.amount)<=0) throw new Error('ගෙවූ මුදල 0 ට වැඩි විය යුතුය.');
+      if(table==='Finance'&&Number(data.amount)<=0) throw new Error('මුදල 0 ට වැඩි විය යුතුය.');
       if(table==='Payments'&&!data.classId&&!data.seminarId) throw new Error('පන්තියක් හෝ සම්මන්ත්‍රණයක් තෝරන්න.');
       const ok=await saveRecord(table,newRecord,{success:table==='Payments'?'ගෙවීම සටහන් කළා.':'දත්ත සුරැකිණි.'});
       if(ok!==false)closeModal(); else button.disabled=false;
@@ -806,6 +812,9 @@ function handlePageClick(event) {
     case 'sync-now': syncQueue(); break;
     case 'test-api': testApi(); break;
     case 'apply-report': renderPage(); break;
+    case 'a4-report': printMonthlyReport(button.dataset.month||monthNow()); break;
+    case 'print-paysheet': printPaysheet(id,button.dataset.month||monthNow()); break;
+    case 'whatsapp-paysheet': whatsappPaysheet(id,button.dataset.month||monthNow()); break;
     case 'load-attendance': {
       const cls=document.getElementById('attendanceClass')?.value||'';const date=document.getElementById('attendanceDate')?.value||today();
       state.selectedAttendance={classId:cls,date};document.getElementById('attendanceRoster').innerHTML=attendanceRosterHtml(cls,date);break;
@@ -846,13 +855,124 @@ function openPasswordModal(){
   });
 }
 function navigate(page) {
-  if(!isAdmin()&&['teachers','subjects','classes','reports','cards','settings'].includes(page))return;
+  if(!isAdmin()&&['teachers','subjects','classes','reports','finance','cards','settings'].includes(page))return;
   state.page=page;renderPage();document.getElementById('sidebar').classList.remove('open');window.scrollTo(0,0);
 }
 async function testApi() {
   const input=document.getElementById('settingsApiUrl'); if(input&&input.value.trim()){state.config.apiUrl=input.value.trim();writeStore(STORE.config,state.config);}
   try{const result=await getApi('ping');toast(result.message||'Connection OK','success');}
   catch(err){toast(err.message,'error');}
+}
+
+// ===== Finance, teacher paysheets, A4 reports, help =====
+const FIN_CATS={Rent:'කුලිය',Electricity:'විදුලි / ජල බිල්',Stationery:'ලිපිද්‍රව්‍ය / Printing',Advertising:'ප්‍රචාරණය',Maintenance:'නඩත්තු',StaffSalary:'කාර්ය මණ්ඩල වැටුප්',Registration:'ලියාපදිංචි ගාස්තු',Other:'වෙනත්'};
+function monthLabel(m){const d=new Date(m+'-01T00:00:00');return isNaN(d)?m:d.toLocaleDateString('en-US',{year:'numeric',month:'long'});}
+function finRows(month,type){return active(records('Finance')).filter(f=>String(f.date||'').slice(0,7)===month&&(!type||f.type===type)).sort((a,b)=>String(a.date).localeCompare(String(b.date)));}
+function sumAmount(items){return items.reduce((s,r)=>s+Number(r.amount||0),0);}
+function instRule(t){
+  const c=t.commissionPct;
+  if(c!==undefined&&c!==null&&String(c).trim()!=='')return {mode:'commission',pct:Math.min(100,Math.max(0,Number(c)))};
+  if(t.shareType==='fixed')return {mode:'fixed',fixed:Number(t.shareValue||0)};
+  const share=Number(t.shareValue||state.data.tables.settings.defaultTeacherShare||25);
+  return {mode:'commission',pct:100-share};
+}
+function ruleLabel(r){return r.mode==='fixed'?'ස්ථාවර '+money(r.fixed):r.pct+'% ආයතනයට';}
+function monthSummary(month){
+  const payments=monthPayments(month);const total=sumPayments(payments);const used=new Set();
+  const teachers=[];
+  records('Teachers').forEach(t=>{
+    const lines=[];const studentSet=new Set();
+    records('Classes').filter(c=>c.teacherId===t.id).forEach(c=>{
+      const ps=payments.filter(p=>p.classId===c.id);if(!ps.length)return;
+      ps.forEach(p=>{used.add(p.id);studentSet.add(p.studentId);});
+      lines.push({label:c.className,students:new Set(ps.map(p=>p.studentId)).size,income:sumPayments(ps)});
+    });
+    records('Seminars').filter(s=>s.teacherId===t.id).forEach(s=>{
+      const ps=payments.filter(p=>p.seminarId===s.id);if(!ps.length)return;
+      ps.forEach(p=>{used.add(p.id);studentSet.add(p.studentId);});
+      lines.push({label:s.title+' (සම්මන්ත්‍රණය)',students:new Set(ps.map(p=>p.studentId)).size,income:sumPayments(ps)});
+    });
+    const income=lines.reduce((a,l)=>a+l.income,0);
+    const isActive=active([t]).length>0;
+    if(!isActive&&!income)return;
+    const rule=instRule(t);let instAmt,payable;
+    if(rule.mode==='fixed'){payable=rule.fixed;instAmt=income-payable;}
+    else{instAmt=Math.round(income*rule.pct)/100;payable=income-instAmt;}
+    teachers.push({teacher:t,lines,students:studentSet.size,income,rule,instAmt,payable});
+  });
+  const unassigned=sumPayments(payments.filter(p=>!used.has(p.id)));
+  const teacherPay=teachers.reduce((a,x)=>a+x.payable,0);
+  const instFee=teachers.reduce((a,x)=>a+x.instAmt,0)+unassigned;
+  const otherIncome=sumAmount(finRows(month,'Income'));
+  const expenses=sumAmount(finRows(month,'Expense'));
+  const totalIncome=instFee+otherIncome;
+  return {month,payments,total,teachers,unassigned,teacherPay,instFee,otherIncome,expenses,totalIncome,net:totalIncome-expenses};
+}
+function summaryPanelHtml(s){
+  return `<div class="stats-grid" style="margin-top:15px">${statCard('ආයතන කොමිස් ආදායම',money(s.instFee),'％','ගුරු කොටස් අඩු කළ පසු')}${statCard('අමතර ආදායම්',money(s.otherIncome),'＋','Admin ඇතුළත් කළ')}${statCard('වියදම්',money(s.expenses),'−','Admin ඇතුළත් කළ')}${statCard('ශුද්ධ ලාභය',money(s.net),'▥','ආයතන ආදායම − වියදම්')}</div>`;
+}
+function teacherTableHtml(s,month){
+  const rows=s.teachers;
+  const body=rows.length?rows.map(x=>`<tr><td><strong>${esc(x.teacher.name)}</strong><span class="sub-cell">${esc(x.lines.map(l=>l.label).join(', ')||'—')}</span></td><td>${x.students}</td><td>${money(x.income)}</td><td>${esc(ruleLabel(x.rule))}</td><td>${money(x.instAmt)}</td><td><strong>${money(x.payable)}</strong></td><td><div class="table-actions"><button title="Paysheet Print / PDF" data-action="print-paysheet" data-id="${esc(x.teacher.id)}" data-month="${esc(month)}">▤</button><button title="Paysheet WhatsApp" data-action="whatsapp-paysheet" data-id="${esc(x.teacher.id)}" data-month="${esc(month)}">◉</button></div></td></tr>`).join('')+`<tr style="background:#fafbfe"><td><strong>එකතුව</strong></td><td></td><td><strong>${money(rows.reduce((a,x)=>a+x.income,0))}</strong></td><td></td><td><strong>${money(rows.reduce((a,x)=>a+x.instAmt,0))}</strong></td><td><strong>${money(s.teacherPay)}</strong></td><td></td></tr>`:'<tr><td colspan="7"><div class="empty-state">ගුරුවරුන් ඇතුළත් කර නැත.</div></td></tr>';
+  return `<div class="table-card" style="margin-top:15px"><div class="table-toolbar"><h3>ගුරු ආදායම් සහ Paysheet</h3><span class="badge badge-neutral">${esc(month)}</span></div><div class="table-wrap"><table><thead><tr><th>ගුරුවරයා / පන්ති</th><th>ගෙවූ ශිෂ්‍යයන්</th><th>පන්ති ආදායම</th><th>ආයතන කොටස</th><th>ආයතන ආදායම</th><th>ගුරුවරයාට ගෙවිය යුතු</th><th>Paysheet</th></tr></thead><tbody>${body}</tbody></table></div><div class="field-hint" style="padding:12px 17px">ආයතන කොටස: ගුරුවරයාගේ තොරතුරුවල "ආයතනය ගන්නා ප්‍රතිශතය" අනුව ගණනය වේ. ගුරුවරයා Edit කර එය වෙනස් කළ හැක. ගුරුවරයා නැති පන්තිවල ගාස්තු සම්පූර්ණයෙන්ම ආයතන ආදායමට එකතු වේ.</div></div>`;
+}
+function renderFinance(){
+  const month=document.getElementById('financeMonth')?.value||monthNow();
+  const rows=finRows(month).reverse();
+  const inc=sumAmount(rows.filter(r=>r.type==='Income')),exp=sumAmount(rows.filter(r=>r.type==='Expense'));
+  return `${pageHeader('ආදායම් / වියදම්','ආයතනයේ අමතර ආදායම් සහ වියදම් සටහන් කරන්න. දිනය, මුදල ඕනෑම වෙලාවක සංශෝධනය කළ හැක.',`<button class="btn btn-outline" data-action="a4-report" data-month="${esc(month)}">▤ A4 වාර්තාව</button><button class="btn btn-primary" data-action="new" data-table="Finance">＋ නව සටහනක්</button>`)}
+  <div class="inline-kpis" style="margin-bottom:16px"><div class="inline-kpi">අමතර ආදායම්<strong>${money(inc)}</strong></div><div class="inline-kpi">වියදම්<strong>${money(exp)}</strong></div><div class="inline-kpi">වෙනස<strong>${money(inc-exp)}</strong></div></div>
+  <div class="table-card"><div class="table-toolbar"><h3>සටහන් <span class="badge badge-neutral">${rows.length}</span></h3><div class="toolbar"><input type="month" id="financeMonth" value="${esc(month)}"></div></div><div class="table-wrap"><table><thead><tr><th>දිනය</th><th>වර්ගය</th><th>කාණ්ඩය</th><th>විස්තරය</th><th>මුදල</th><th>ක්‍රියාමාර්ග</th></tr></thead><tbody>${rows.length?rows.map(f=>`<tr><td>${fmtDate(f.date)}</td><td><span class="badge ${f.type==='Income'?'badge-success':'badge-danger'}">${f.type==='Income'?'ආදායම':'වියදම'}</span></td><td>${esc(FIN_CATS[f.category]||f.category||'—')}</td><td>${esc(f.description||'—')}</td><td><strong>${money(f.amount)}</strong></td><td><div class="table-actions"><button data-action="edit" data-table="Finance" data-id="${esc(f.id)}">✎</button><button data-action="archive" data-table="Finance" data-id="${esc(f.id)}">⌫</button></div></td></tr>`).join(''):'<tr><td colspan="6"><div class="empty-state">මෙම මාසයේ සටහන් නැත.</div></td></tr>'}</tbody></table></div></div>`;
+}
+const A4_CSS=`@page{size:A4;margin:12mm}*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans Sinhala','Iskoola Pota',Arial,sans-serif;color:#1a2236;font-size:12px;background:#eef0f5;-webkit-print-color-adjust:exact;print-color-adjust:exact}.page{width:210mm;min-height:297mm;margin:10px auto;background:#fff;padding:14mm;box-shadow:0 2px 14px #0002}.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #4f63de;padding-bottom:12px}.hd h1{margin:0 0 4px;font-size:21px;color:#18233e}.hd p{margin:0;color:#6b7589;font-size:11px}.doc{text-align:right}.doc b{display:block;font-size:14px;color:#4f63de}.doc span{display:block;color:#6b7589;font-size:11px;margin-top:3px}h2{font-size:13px;margin:20px 0 8px;padding:6px 10px;background:#f0f2fc;border-left:4px solid #4f63de;color:#26325a}table{width:100%;border-collapse:collapse}th{background:#18233e;color:#fff;text-align:left;font-size:10.5px;padding:7px 8px}td{border-bottom:1px solid #e6e9f0;padding:7px 8px;font-size:11.5px;vertical-align:top}td small{display:block;color:#7a8498;font-size:10px;margin-top:2px}.r{text-align:right}.tot td{font-weight:700;background:#f7f8fc;border-top:2px solid #18233e}.sum{margin-top:14px}.sum td{font-size:12.5px}.sum .big td{font-size:15px;font-weight:700;background:#eef7f2;color:#0f7a58;border-top:2px solid #0f7a58}.sum .neg td{background:#fff1f3;color:#b93a50;border-top-color:#b93a50}.boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.box{border:1px solid #dfe3ee;border-radius:8px;padding:9px 10px}.box span{display:block;color:#6b7589;font-size:10px}.box b{display:block;font-size:14px;margin-top:4px}.sign{display:flex;justify-content:space-between;margin-top:55px;gap:30px}.sign div{flex:1;border-top:1px solid #8b94a8;padding-top:6px;text-align:center;color:#6b7589;font-size:11px}.foot{margin-top:18px;text-align:center;color:#99a1b3;font-size:10px}.bar{position:fixed;right:16px;bottom:16px}.bar button{background:#4f63de;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:13px;cursor:pointer}.empty{padding:10px;color:#99a1b3;text-align:center}@media print{body{background:#fff}.page{margin:0;box-shadow:none;width:auto;min-height:0;padding:0}.bar{display:none}}`;
+function openPrintWindow(title,body){
+  const win=window.open('','_blank','width=900,height=800');
+  if(!win){toast('Print window blocked. Pop-ups allow කරන්න.','error');return;}
+  win.document.write(`<!doctype html><html lang="si"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${A4_CSS}</style></head><body><div class="page">${body}</div><div class="bar"><button onclick="window.print()">Print / Save PDF</button></div><script>window.onload=()=>setTimeout(()=>window.print(),500);<\/script></body></html>`);
+  win.document.close();
+}
+function a4Header(title,month){
+  const st=state.data.tables.settings||{};
+  return `<div class="hd"><div><h1>${esc(st.instituteName||'Class Manager')}</h1><p>${esc([st.address,st.phone].filter(Boolean).join(' · '))}</p></div><div class="doc"><b>${esc(title)}</b><span>${esc(monthLabel(month))}</span><span>සකස් කළ දිනය: ${fmtDate(today())}</span></div></div>`;
+}
+function printMonthlyReport(month){
+  const s=monthSummary(month);const inc=finRows(month,'Income'),exp=finRows(month,'Expense');
+  const tRows=s.teachers.filter(x=>x.income>0||x.rule.mode==='fixed');
+  const finTable=(rows,emptyText)=>rows.length?`<table><thead><tr><th style="width:90px">දිනය</th><th style="width:150px">කාණ්ඩය</th><th>විස්තරය</th><th class="r" style="width:110px">මුදල</th></tr></thead><tbody>${rows.map(f=>`<tr><td>${fmtDate(f.date)}</td><td>${esc(FIN_CATS[f.category]||f.category||'—')}</td><td>${esc(f.description||'')}</td><td class="r">${money(f.amount)}</td></tr>`).join('')}<tr class="tot"><td colspan="3">එකතුව</td><td class="r">${money(sumAmount(rows))}</td></tr></tbody></table>`:`<div class="empty">${emptyText}</div>`;
+  const body=`${a4Header('මාසික ආදායම් / වියදම් වාර්තාව',month)}
+  <div class="boxes"><div class="box"><span>මුළු ගාස්තු ලැබීම්</span><b>${money(s.total)}</b></div><div class="box"><span>ආයතන ආදායම</span><b>${money(s.totalIncome)}</b></div><div class="box"><span>මුළු වියදම්</span><b>${money(s.expenses)}</b></div><div class="box"><span>ශුද්ධ ${s.net<0?'අලාභය':'ලාභය'}</span><b>${money(s.net)}</b></div></div>
+  <h2>1. ගුරුවරුන් අනුව ආදායම් විස්තර</h2>
+  ${tRows.length?`<table><thead><tr><th>ගුරුවරයා / පන්ති</th><th class="r">ශිෂ්‍යයන්</th><th class="r">ගාස්තු ලැබීම්</th><th>ආයතන කොටස</th><th class="r">ආයතන ආදායම</th><th class="r">ගුරුවරයාට</th></tr></thead><tbody>${tRows.map(x=>`<tr><td><b>${esc(x.teacher.name)}</b><small>${esc(x.lines.map(l=>l.label+' ('+l.students+')').join(', '))}</small></td><td class="r">${x.students}</td><td class="r">${money(x.income)}</td><td>${esc(ruleLabel(x.rule))}</td><td class="r">${money(x.instAmt)}</td><td class="r">${money(x.payable)}</td></tr>`).join('')}${s.unassigned?`<tr><td><b>ගුරුවරයෙක් නොමැති පන්ති</b></td><td></td><td class="r">${money(s.unassigned)}</td><td>100% ආයතනයට</td><td class="r">${money(s.unassigned)}</td><td class="r">${money(0)}</td></tr>`:''}<tr class="tot"><td>එකතුව</td><td></td><td class="r">${money(s.total)}</td><td></td><td class="r">${money(s.instFee)}</td><td class="r">${money(s.teacherPay)}</td></tr></tbody></table>`:'<div class="empty">මෙම මාසයේ ගාස්තු ලැබීම් නැත.</div>'}
+  <h2>2. අමතර ආදායම් විස්තර</h2>${finTable(inc,'අමතර ආදායම් නැත.')}
+  <h2>3. වියදම් විස්තර</h2>${finTable(exp,'වියදම් නැත.')}
+  <h2>4. සාරාංශය</h2>
+  <table class="sum"><tbody><tr><td>මුළු පන්ති ගාස්තු ලැබීම්</td><td class="r">${money(s.total)}</td></tr><tr><td>ගුරුවරුන්ට ගෙවිය යුතු මුදල (−)</td><td class="r">${money(s.teacherPay)}</td></tr><tr><td>ආයතනයට ලැබෙන ගාස්තු කොටස</td><td class="r">${money(s.instFee)}</td></tr><tr><td>අමතර ආදායම් (+)</td><td class="r">${money(s.otherIncome)}</td></tr><tr><td><b>මුළු ආයතන ආදායම</b></td><td class="r"><b>${money(s.totalIncome)}</b></td></tr><tr><td>මුළු වියදම් (−)</td><td class="r">${money(s.expenses)}</td></tr><tr class="big ${s.net<0?'neg':''}"><td>ශුද්ධ ${s.net<0?'අලාභය':'ලාභය'}</td><td class="r">${money(s.net)}</td></tr></tbody></table>
+  <div class="sign"><div>සකස් කළේ</div><div>කළමනාකරු</div></div><div class="foot">මෙම වාර්තාව පද්ධතියෙන් ස්වයංක්‍රීයව සකස් කරන ලදී.</div>`;
+  openPrintWindow('Income-Expense-Report-'+month,body);
+}
+function findTeacherStatement(id,month){return monthSummary(month).teachers.find(x=>String(x.teacher.id)===String(id));}
+function printPaysheet(id,month){
+  const x=findTeacherStatement(id,month);if(!x){toast('Paysheet දත්ත හමු නොවීය.','error');return;}
+  const fixed=x.rule.mode==='fixed';
+  const body=`${a4Header('ගුරු ගෙවීම් පත්‍රිකාව (Paysheet)',month)}
+  <table style="margin-top:16px"><tbody><tr><td style="width:120px;color:#6b7589">ගුරුවරයා</td><td><b>${esc(x.teacher.name)}</b></td><td style="width:90px;color:#6b7589">දුරකථන</td><td>${esc(x.teacher.phone||'—')}</td></tr></tbody></table>
+  <h2>පන්ති අනුව ගාස්තු ලැබීම්</h2>
+  ${x.lines.length?`<table><thead><tr><th>පන්තිය</th><th class="r">ගෙවූ ශිෂ්‍යයන්</th><th class="r">ලැබුණු ගාස්තු</th></tr></thead><tbody>${x.lines.map(l=>`<tr><td>${esc(l.label)}</td><td class="r">${l.students}</td><td class="r">${money(l.income)}</td></tr>`).join('')}<tr class="tot"><td>එකතුව</td><td class="r">${x.students}</td><td class="r">${money(x.income)}</td></tr></tbody></table>`:'<div class="empty">මෙම මාසයේ ගාස්තු ලැබීම් නැත.</div>'}
+  <h2>ගෙවීම් ගණනය</h2>
+  <table class="sum"><tbody><tr><td>මුළු පන්ති ආදායම</td><td class="r">${money(x.income)}</td></tr>${fixed?`<tr><td>ස්ථාවර මාසික ගෙවීම</td><td class="r">${money(x.rule.fixed)}</td></tr>`:`<tr><td>ආයතන කොටස (${x.rule.pct}%) (−)</td><td class="r">${money(x.instAmt)}</td></tr>`}<tr class="big"><td>ගුරුවරයාට ගෙවිය යුතු මුදල</td><td class="r">${money(x.payable)}</td></tr></tbody></table>
+  <div class="sign"><div>ගුරුවරයාගේ අත්සන</div><div>කළමනාකරුගේ අත්සන</div></div><div class="foot">ස්තුතියි.</div>`;
+  openPrintWindow('Paysheet-'+x.teacher.name+'-'+month,body);
+}
+function whatsappPaysheet(id,month){
+  const x=findTeacherStatement(id,month);if(!x){toast('Paysheet දත්ත හමු නොවීය.','error');return;}
+  const inst=state.data.tables.settings.instituteName||'ආයතනය';
+  const lines=x.lines.map(l=>`• ${l.label} — ශිෂ්‍යයන් ${l.students} — ${money(l.income)}`).join('\n')||'ගාස්තු ලැබීම් නැත';
+  const share=x.rule.mode==='fixed'?`ස්ථාවර මාසික ගෙවීම: ${money(x.rule.fixed)}`:`ආයතන කොටස (${x.rule.pct}%): ${money(x.instAmt)}`;
+  const msg=`*${inst}*\n*ගුරු Paysheet — ${monthLabel(month)}*\n\nගුරුවරයා: ${x.teacher.name}\n\n${lines}\n\nමුළු ශිෂ්‍යයන්: ${x.students}\nමුළු පන්ති ආදායම: ${money(x.income)}\n${share}\n*ඔබට ගෙවිය යුතු මුදල: ${money(x.payable)}*\n\nස්තුතියි.`;
+  openWhatsApp(x.teacher.whatsapp||x.teacher.phone,msg);
+}
+function openHelp(){
+  showModal('Help Center',`<div style="line-height:1.9;font-size:12px"><p><b>ගුරු Paysheet (මාසාවසානයේ)</b><br>වාර්තා → මාසය තෝරා Apply → ගුරුවරයා ඉදිරියේ ▤ (A4 Print/PDF) හෝ ◉ (WhatsApp).</p><p><b>ආයතනය ගන්නා ප්‍රතිශතය</b><br>ගුරුවරු → ගුරුවරයා Edit → "ආයතනය ගන්නා ප්‍රතිශතය (%)" ඇතුළත් කරන්න. ඒ අනුව ආයතන ආදායම ස්වයංක්‍රීයව ගණනය වේ.</p><p><b>අමතර ආදායම් / වියදම්</b><br>ආදායම් / වියදම් → නව සටහනක්. දිනය හෝ මුදල වැරදි නම් ✎ මගින් සංශෝධනය කරන්න; වාර්තාව ස්වයංක්‍රීයව යාවත්කාලීන වේ.</p><p><b>A4 මාසික වාර්තාව</b><br>වාර්තා හෝ ආදායම් / වියදම් පිටුවේ "A4 වාර්තාව" බොත්තම. Print window එකේ "Save as PDF" තෝරන්න.</p><p><b>Offline</b><br>Internet නැති වෙලාවේ දත්ත device එකේ සුරැකී, Internet ලැබුණු පසු Sync වේ.</p></div>`);
 }
 
 // Global UI event wiring
@@ -864,7 +984,7 @@ document.getElementById('offlineButton').addEventListener('click',()=>{
   showApp();toast('Offline Mode: නව දත්ත Internet ලැබුණු පසු Sync වේ.');
 });
 document.getElementById('logoutButton').addEventListener('click',logout);
-document.getElementById('mainNav').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)navigate(b.dataset.page);});
+document.getElementById('sidebar').addEventListener('click',e=>{const b=e.target.closest('[data-page],[data-action="help"]');if(!b)return;if(b.dataset.action==='help'){document.getElementById('sidebar').classList.remove('open');openHelp();return;}navigate(b.dataset.page);});
 document.getElementById('pageContent').addEventListener('click',handlePageClick);
 document.getElementById('modalRoot').addEventListener('click',handlePageClick);
 document.getElementById('pageContent').addEventListener('input',e=>{
@@ -875,7 +995,7 @@ document.getElementById('pageContent').addEventListener('input',e=>{
 });
 document.getElementById('pageContent').addEventListener('change',e=>{
   if(e.target.id==='feeMonth')filterFees();
-  if(e.target.id==='cardClass')renderPage();
+  if(e.target.id==='cardClass'||e.target.id==='financeMonth')renderPage();
 });
 function filterFees(){const month=document.getElementById('feeMonth')?.value||'';document.querySelectorAll('#feeRows tr[data-month]').forEach(row=>row.classList.toggle('hidden',!!month&&row.dataset.month!==month));}
 document.getElementById('menuToggle').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
