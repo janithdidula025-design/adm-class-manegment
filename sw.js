@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adm-class-manager-single-v3';
+const CACHE_NAME = 'adm-class-manager-single-v4';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 // Each file is cached on its own, so a missing icon no longer breaks the whole install.
 self.addEventListener('install', event => event.waitUntil(
