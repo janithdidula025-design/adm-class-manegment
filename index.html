@@ -22,9 +22,13 @@
 .quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.quick-action{min-height:88px;text-align:left;border:1px solid #edf0f5;background:#fbfcff;border-radius:11px;padding:12px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;color:#28344c}.quick-action:hover{border-color:#cbd2fa;background:#f5f6ff}.quick-action span{font-size:19px;color:#596be0}.quick-action b{font-size:10px}.quick-action small{font-size:9px;color:#98a1b1}
 .pie-layout{display:flex;align-items:center;gap:26px;flex-wrap:wrap;padding:5px 5px 12px}.pie-chart{height:178px;width:178px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none}.pie-chart:before{content:"";position:absolute;inset:24px;border-radius:50%;background:#fff}.pie-chart>div{z-index:1;text-align:center}.pie-chart strong{display:block;font-size:18px;color:#25314a}.pie-chart small{font-size:9px;color:#98a1b0}.pie-legend{display:grid;gap:11px;min-width:220px;flex:1}.pie-legend>div{display:flex;align-items:center;gap:8px;font-size:10px;color:#778297}.pie-legend b{margin-left:auto;color:#28344c;font-size:10px}
 
+.icon-btn{border:1px solid var(--line);background:#fff;height:38px;width:38px;border-radius:10px;font-size:18px;place-items:center;color:#48536a}
+button.user-chip{background:none;border:0;border-left:1px solid var(--line);text-align:left;color:inherit;cursor:pointer}
+button.user-chip:hover .avatar{background:#dfe4ff}
+.btn-sm{padding:6px 9px;font-size:10px}
+#loginDiag{font-size:11px;line-height:1.8;color:#5b6577;margin-top:14px}
   </style>
   <title>ADM Class Management System</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <section id="loginView" class="login-shell">
@@ -43,12 +47,13 @@
         <div class="mobile-brand"><div class="brand-mark">CM</div><span>Class Manager</span></div>
         <p class="eyebrow">WELCOME BACK</p>
         <h2>පද්ධතියට ඇතුළු වන්න</h2>
-        <p class="muted">ඔබගේ Google ගිණුමෙන් ඇතුළු වන්න. අවසර ලත් email ලිපිනයන්ට පමණි.</p>
-        <form id="loginForm" class="form-stack">
-          <input id="loginApiUrl" type="hidden">
-          <div id="googleBtn" style="display:flex;justify-content:center;min-height:44px"></div>
-          <div id="loginDiag" style="font-size:11px;line-height:1.8;color:#5b6577;margin-top:6px"></div>
+        <p class="muted">ඔබගේ Username සහ Password ඇතුළත් කර ඇතුළු වන්න.</p>
+        <form id="loginForm" class="form-stack" autocomplete="on">
+          <label>Username<input id="loginUsername" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+          <label>Password<input id="loginPassword" name="password" type="password" autocomplete="current-password" required></label>
+          <button id="loginSubmit" class="btn btn-primary btn-wide" type="submit">ඇතුළු වන්න <span>→</span></button>
         </form>
+        <div id="loginDiag"></div>
         <button id="offlineButton" class="btn btn-soft btn-wide hidden" type="button">Offline Mode එකෙන් ඉදිරියට යන්න</button>
         <p id="loginMessage" class="form-message" role="status"></p>
         <div class="login-note"><span class="status-dot"></span> Google Sheets සමඟ සම්බන්ධිත ආරක්ෂිත පද්ධතිය</div>
@@ -92,7 +97,7 @@
         <div class="topbar-right">
           <div id="connectionPill" class="connection-pill"><span></span><b>Online</b></div>
           <button id="installButton" class="btn btn-install hidden" type="button">＋ Install App</button>
-          <div class="user-chip"><div class="avatar" id="userAvatar">A</div><div><strong id="userName">Admin</strong><small id="userRole">Administrator</small></div></div>
+          <button class="user-chip" id="userChip" type="button" title="Password වෙනස් කරන්න"><div class="avatar" id="userAvatar">A</div><div><strong id="userName">Admin</strong><small id="userRole">Administrator</small></div></button>
         </div>
       </header>
       <div id="syncBanner" class="sync-banner hidden"></div>
@@ -125,6 +130,8 @@ const state = {
   online: navigator.onLine
 };
 const pendingRequests = new Map();
+state.data = normalizeData(state.data);
+let lastRefreshAt = 0;
 
 function emptyTables() {
   const obj = {};
@@ -136,7 +143,7 @@ function readStore(key, fallback) {
   catch { return fallback; }
 }
 function writeStore(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { console.warn('Local storage is full', e); } }
-function today() { return new Date().toISOString().slice(0, 10); }
+function today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function monthNow() { return today().slice(0, 7); }
 function uid(prefix) {
   const d = new Date();
@@ -176,113 +183,92 @@ function setLoginMessage(message, type = '') {
 // API URL එක code එකටම fix කර ඇත. වෙනස් කරන්න ඕන නම් ඉහළින් ඇති DEFAULT_API_URL එක වෙනස් කරන්න.
 function apiUrl() { return DEFAULT_API_URL; }
 
-// All API calls travel over the same script-tag (JSONP) channel that the "ping" check uses,
-// so they do not depend on iframe/postMessage behaviour. Large attendance batches are split into small chunks.
-function postApi(payload) {
-  if (!apiUrl()) return Promise.reject(new Error('Google Apps Script URL එක ඇතුළත් කරන්න.'));
-  if (!navigator.onLine) return Promise.reject(new Error('Internet connection is unavailable.'));
+class ApiError extends Error {
+  constructor(message, opts = {}) { super(message); this.name = 'ApiError'; this.network = !!opts.network; this.code = opts.code || ''; }
+}
+const API_TIMEOUT = 45000;
+
+function unwrap(data) {
+  if (data && data.ok) return data;
+  throw new ApiError((data && data.error) || 'Request failed.', { code: data && data.code });
+}
+function isSessionError(err) { return !!err && err.code === 'SESSION'; }
+
+// Main channel: JSON POST (text/plain avoids a CORS preflight). Fallback: JSONP over GET.
+async function postApi(payload) {
+  if (!navigator.onLine) throw new ApiError('Internet connection is unavailable.', { network: true });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), API_TIMEOUT);
+  try {
+    const res = await fetch(apiUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), redirect: 'follow', signal: ctrl.signal });
+    if (!res.ok) throw new TypeError('HTTP ' + res.status);
+    let data;
+    try { data = JSON.parse(await res.text()); } catch { throw new TypeError('Unreadable response'); }
+    return unwrap(data);
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    return postApiJsonp(payload);
+  } finally { clearTimeout(timer); }
+}
+async function postApiJsonp(payload) {
   if (payload.action === 'saveAttendanceBatch' && (payload.records || []).length > 6) {
-    return (async () => {
-      let last = { ok: true };
-      for (let i = 0; i < payload.records.length; i += 6) {
-        last = await postApi({ ...payload, records: payload.records.slice(i, i + 6) });
-      }
-      return last;
-    })();
+    let last = { ok: true };
+    for (let i = 0; i < payload.records.length; i += 6) last = await postApiJsonp({ ...payload, records: payload.records.slice(i, i + 6) });
+    return last;
   }
   return getApi('api', { payload: JSON.stringify(payload) });
 }
-
 function getApi(action, params = {}) {
   return new Promise((resolve, reject) => {
-    if (!apiUrl()) return reject(new Error('Google Apps Script URL එක සකසා නැත.'));
     const callback = `__cmcb_${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
     const query = new URLSearchParams({ action, ...params, callback, _: String(Date.now()) });
     const script = document.createElement('script');
     const cleanup = () => { try { delete window[callback]; } catch {} script.remove(); };
-    const timer = setTimeout(() => { cleanup(); reject(new Error('Google Sheets වෙතින් දත්ත ලබාගත නොහැකි විය.')); }, 20000);
-    window[callback] = data => { clearTimeout(timer); cleanup(); data?.ok ? resolve(data) : reject(new Error(data?.error || 'Data loading failed.')); };
-    script.onerror = () => { clearTimeout(timer); cleanup(); reject(new Error('API URL එක පරීක්ෂා කරන්න.')); };
+    const timer = setTimeout(() => { cleanup(); reject(new ApiError('Google Sheets වෙතින් පිළිතුරක් ලැබුණේ නැත. Internet / API URL පරීක්ෂා කරන්න.', { network: true })); }, 30000);
+    window[callback] = data => { clearTimeout(timer); cleanup(); try { resolve(unwrap(data)); } catch (e) { reject(e); } };
+    script.onerror = () => { clearTimeout(timer); cleanup(); reject(new ApiError('API URL එක පරීක්ෂා කරන්න (Web App "Anyone" ලෙස Deploy කර තිබිය යුතුයි).', { network: true })); };
     script.src = `${apiUrl()}?${query.toString()}`;
     document.body.appendChild(script);
   });
 }
-
-function normalizeApiUrl(raw) {
-  let parsed;
-  try { parsed = new URL(String(raw || '').trim()); }
-  catch { throw new Error('Google Apps Script Web App URL එක නිවැරදිව ඇතුළත් කරන්න.'); }
-  if (parsed.protocol !== 'https:' || parsed.hostname !== 'script.google.com' ||
-      !parsed.pathname.includes('/macros/s/') || !parsed.pathname.endsWith('/exec')) {
-    throw new Error('Deploy කළ Google Apps Script URL එක /exec වලින් අවසන් විය යුතුයි.');
-  }
-  parsed.search = '';
-  parsed.hash = '';
-  return parsed.toString().replace(/\/$/, '');
+function apiFail(err) { if (isSessionError(err)) handleSessionExpired(); else toast(err.message, 'error'); }
+function handleSessionExpired(message) {
+  closeModal();
+  state.session = null; writeStore(STORE.session, null);
+  showLogin();
+  setLoginMessage(message || 'Session එක ඉකුත් වී ඇත. නැවත Login වන්න.');
 }
 
 function finishLogin(result) {
   state.session = { token: result.token, user: result.user, lastOnlineAt: new Date().toISOString() };
-  state.data = normalizeData(result.data);
+  state.data = applyQueue(normalizeData(result.data));
   writeStore(STORE.session, state.session); writeStore(STORE.cache, state.data);
+  lastRefreshAt = Date.now();
+  state.page = 'dashboard';
   showApp();
   toast(`ආයුබෝවන් ${result.user.displayName}`, 'success');
-  refreshData().catch(err => toast(err.message, 'error'));
 }
-function waitForGoogle() {
-  if (window.google?.accounts?.id) return Promise.resolve(true);
-  return new Promise(resolve => {
-    let n = 0;
-    const t = setInterval(() => {
-      if (window.google?.accounts?.id) { clearInterval(t); resolve(true); }
-      else if (++n > 100) { clearInterval(t); resolve(false); }
-    }, 100);
-  });
-}
-async function handleGoogleCredential(resp) {
+async function submitLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('loginSubmit');
+  const username = document.getElementById('loginUsername').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  if (!username || !password) { setLoginMessage('Username සහ Password ඇතුළත් කරන්න.'); return; }
+  btn.disabled = true; setLoginMessage('Login පරීක්ෂා කරමින්...');
   try {
-    setLoginMessage('Login පරීක්ෂා කරමින්...');
-    const result = await postApi({ action: 'googleLogin', credential: resp.credential });
+    const result = await postApi({ action: 'login', username, password });
+    document.getElementById('loginPassword').value = '';
     setLoginMessage('');
     finishLogin(result);
   } catch (err) { setLoginMessage(err.message); }
+  finally { btn.disabled = false; }
 }
-function renderLoginDiag(d) {
+async function checkServer() {
   const el = document.getElementById('loginDiag'); if (!el) return;
-  const row = (ok, text) => `<div>${ok === true ? '✅' : ok === false ? '❌' : '⏳'} ${text}</div>`;
-  el.innerHTML = row(d.https, 'https site එකක් (file:// වලින් Google sign-in වැඩ කරන්නේ නැහැ)') +
-    row(d.server, 'Apps Script server එක') +
-    row(d.client, 'Google Client ID (Sheet menu &gt; 2. Set Google Client ID)') +
-    row(d.gsi, 'Google sign-in script එක') +
-    `<div>🌐 මෙම site origin: <b>${esc(location.origin)}</b><br><small>මෙය Google Cloud Console &gt; Credentials &gt; Authorized JavaScript origins වල තිබිය යුතුයි.</small></div>` +
-    '<button type="button" class="btn btn-light" id="retryLogin" style="margin-top:8px">නැවත උත්සාහ කරන්න</button>';
+  el.textContent = 'සේවාදායකය පරීක්ෂා කරමින්...';
+  try { const h = await getApi('ping'); el.textContent = `✅ සේවාදායකය සූදානම් (v${h.version || '?'})`; }
+  catch (err) { el.textContent = `❌ ${err.message}`; }
 }
-async function initGoogleLogin() {
-  const box = document.getElementById('googleBtn');
-  if (!box) return;
-  box.innerHTML = '';
-  const d = { https: location.protocol !== 'file:', server: undefined, client: undefined, gsi: undefined };
-  renderLoginDiag(d);
-  if (!d.https) {
-    setLoginMessage('Google sign-in file:// එකෙන් වැඩ කරන්නේ නැහැ. මෙම files https hosting එකක (Netlify / GitHub Pages) දමා open කරන්න.');
-    return;
-  }
-  try {
-    state.config.apiUrl = normalizeApiUrl(DEFAULT_API_URL);
-    setLoginMessage('සම්බන්ධතාව පරීක්ෂා කරමින්...');
-    let health;
-    try { health = await getApi('ping'); d.server = true; }
-    catch (e) { d.server = false; renderLoginDiag(d); throw e; }
-    d.client = !!health.googleClientId; renderLoginDiag(d);
-    if (!d.client) { setLoginMessage('Google Client ID එක තවම සකසා නැහැ (හෝ අලුත් Code.gs version එක Deploy කර නැහැ).'); return; }
-    d.gsi = await waitForGoogle(); renderLoginDiag(d);
-    if (!d.gsi) { setLoginMessage('Google sign-in script එක load වුණේ නැහැ. Internet / ad-blocker පරීක්ෂා කරන්න.'); return; }
-    google.accounts.id.initialize({ client_id: health.googleClientId, callback: handleGoogleCredential, auto_select: false });
-    google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', width: 300 });
-    setLoginMessage('');
-  } catch (err) { setLoginMessage(err.message); }
-}
-document.addEventListener('click', e => { if (e.target && e.target.id === 'retryLogin') initGoogleLogin(); });
 
 function normalizeData(data) {
   const tables = data?.tables || {};
@@ -292,14 +278,36 @@ function normalizeData(data) {
   tables.audit = tables.audit || [];
   return { tables, serverTime: data?.serverTime || '', role: data?.role || '' };
 }
+function upsertLocal(tables, table, record) {
+  if (!Array.isArray(tables[table])) tables[table] = [];
+  const i = tables[table].findIndex(r => String(r.id) === String(record.id));
+  if (i >= 0) tables[table][i] = { ...tables[table][i], ...record }; else tables[table].unshift({ ...record });
+}
+// Re-apply changes that are still waiting to sync, so a refresh never hides them.
+function applyQueue(data) {
+  (state.queue || []).forEach(job => {
+    try {
+      if (job.action === 'saveRecord') upsertLocal(data.tables, job.table, job.record);
+      else if (job.action === 'saveAttendanceBatch') (job.records || []).forEach(r => upsertLocal(data.tables, 'Attendance', r));
+      else if (job.action === 'archiveRecord') { const row = (data.tables[job.table] || []).find(r => String(r.id) === String(job.id)); if (row) row.status = 'Archived'; }
+    } catch (e) { console.warn('Queue apply failed', e); }
+  });
+  return data;
+}
 async function refreshData(silent = false) {
   if (!state.session?.token || !navigator.onLine) return;
-  const result = await postApi({ action: 'read', token: state.session.token });
-  state.data = normalizeData(result.data);
+  let result;
+  try { result = await postApi({ action: 'read', token: state.session.token }); }
+  catch (err) { if (isSessionError(err)) handleSessionExpired(); throw err; }
+  state.data = applyQueue(normalizeData(result.data));
+  lastRefreshAt = Date.now();
   writeStore(STORE.cache, state.data);
   if (!silent) { updateChrome(); renderPage(); }
   return state.data;
 }
+function queueJob(job) { state.queue.push(job); writeStore(STORE.queue, state.queue); updateSyncBanner(); }
+async function rollbackFromServer() { try { await refreshData(true); } catch {} renderPage(); }
+
 async function saveRecord(table, record, options = {}) {
   const existing = records(table).findIndex(r => r.id === record.id);
   if (existing >= 0) state.data.tables[table][existing] = { ...state.data.tables[table][existing], ...record };
@@ -307,47 +315,57 @@ async function saveRecord(table, record, options = {}) {
   writeStore(STORE.cache, state.data);
   const job = { action: 'saveRecord', table, record, token: state.session?.token };
   if (!navigator.onLine) {
-    state.queue.push(job); writeStore(STORE.queue, state.queue); updateSyncBanner();
-    renderPage(); toast('දත්ත දුරකථනයේ/පරිගණකයේ සුරැකිණි. Internet ලැබුණු පසු Sync වේ.', 'success'); return;
+    queueJob(job); renderPage(); toast('දත්ත දුරකථනයේ/පරිගණකයේ සුරැකිණි. Internet ලැබුණු පසු Sync වේ.', 'success'); return true;
   }
   try {
     await postApi(job);
-    await refreshData(true);
-    renderPage(); toast(options.success || 'දත්ත සාර්ථකව සුරැකිණි.', 'success');
+    await refreshData(true).catch(() => {});
+    renderPage(); toast(options.success || 'දත්ත සාර්ථකව සුරැකිණි.', 'success'); return true;
   } catch (err) {
-    state.queue.push(job); writeStore(STORE.queue, state.queue); updateSyncBanner(); renderPage();
-    toast(`Local save කළා. Sync අවශ්‍යයි: ${err.message}`, '');
+    if (isSessionError(err)) { queueJob(job); renderPage(); handleSessionExpired(); return false; }
+    if (err.network) { queueJob(job); renderPage(); toast(`Local save කළා. Sync අවශ්‍යයි: ${err.message}`); return true; }
+    await rollbackFromServer(); toast(err.message, 'error'); return false;
   }
 }
 async function archiveRecord(table, id) {
   if (!confirm('මෙම වාර්තාව Archive කරන්නද?')) return;
   const row = byId(table, id); if (!row) return;
   row.status = 'Archived'; writeStore(STORE.cache, state.data); renderPage();
-  if (!navigator.onLine) {
-    state.queue.push({ action:'archiveRecord', table, id, token:state.session?.token }); writeStore(STORE.queue,state.queue); updateSyncBanner(); toast('Offline archive එක සුරැකිණි.','success'); return;
+  const job = { action: 'archiveRecord', table, id, token: state.session?.token };
+  if (!navigator.onLine) { queueJob(job); toast('Offline archive එක සුරැකිණි.', 'success'); return; }
+  try { await postApi(job); await refreshData(true).catch(() => {}); renderPage(); toast('වාර්තාව Archive කළා.', 'success'); }
+  catch (err) {
+    if (isSessionError(err)) { queueJob(job); handleSessionExpired(); return; }
+    if (err.network) { queueJob(job); toast(`Local save කළා. Sync අවශ්‍යයි: ${err.message}`); return; }
+    await rollbackFromServer(); toast(err.message, 'error');
   }
-  try { await postApi({ action:'archiveRecord', table, id, token:state.session?.token }); await refreshData(true); renderPage(); toast('වාර්තාව Archive කළා.','success'); }
-  catch(err) { state.queue.push({action:'archiveRecord',table,id,token:state.session?.token}); writeStore(STORE.queue,state.queue); updateSyncBanner(); toast(err.message,'error'); }
 }
+let syncing = false;
 async function syncQueue() {
+  if (syncing) return;
   if (!navigator.onLine || !state.session?.token || !state.queue.length) { updateSyncBanner(); return; }
-  const queue = [...state.queue];
-  let done = 0;
-  for (const job of queue) {
-    try {
-      job.token = state.session.token;
-      await postApi(job);
-      done++;
+  syncing = true;
+  let done = 0, dropped = 0;
+  try {
+    while (state.queue.length) {
+      const job = state.queue[0];
+      try {
+        job.token = state.session.token;
+        await postApi(job);
+        done++;
+      } catch (err) {
+        if (isSessionError(err)) { handleSessionExpired(); break; }
+        if (err.network) { toast(`Sync නතර විය: ${err.message}`, 'error'); break; }
+        dropped++; toast(`Sync කළ නොහැකි වාර්තාවක් ඉවත් කළා: ${err.message}`, 'error');
+      }
       state.queue.shift(); writeStore(STORE.queue, state.queue);
-    } catch (err) {
-      toast(`Sync නතර විය: ${err.message}`, 'error'); break;
     }
-  }
-  if (done) {
+  } finally { syncing = false; }
+  if (done || dropped) {
     try { await refreshData(true); } catch (err) { console.warn(err); }
-    toast(`${done} දත්ත Sync කළා.`, 'success');
+    if (done) toast(`${done} දත්ත Sync කළා.`, 'success');
   }
-  updateSyncBanner(); renderPage();
+  updateSyncBanner(); if (state.session) renderPage();
 }
 function updateSyncBanner() {
   const banner = document.getElementById('syncBanner');
@@ -379,14 +397,18 @@ function showApp() {
 function showLogin() {
   document.getElementById('appView').classList.add('hidden');
   document.getElementById('loginView').classList.remove('hidden');
-  document.getElementById('loginApiUrl').value = apiUrl();
   const canOffline = !!(!navigator.onLine && state.session?.user && state.data?.tables);
   document.getElementById('offlineButton').classList.toggle('hidden', !canOffline);
-  initGoogleLogin();
+  checkServer();
 }
 function logout() {
-  if (!confirm('Logout වෙන්නද?')) return;
-  state.session = null; writeStore(STORE.session, null); showLogin();
+  const pending = state.queue.length;
+  if (!confirm(pending ? `Sync නොකළ දත්ත ${pending} ක් ඇත. Logout වුවහොත් ඒවා නැති වේ. Logout වෙන්නද?` : 'Logout වෙන්නද?')) return;
+  const token = state.session?.token;
+  if (token && navigator.onLine) postApi({ action: 'logout', token }).catch(() => {});
+  state.session = null; state.queue = []; state.data = normalizeData(null);
+  writeStore(STORE.session, null); writeStore(STORE.queue, []); writeStore(STORE.cache, state.data);
+  showLogin();
 }
 
 function renderPage() {
@@ -404,6 +426,7 @@ function renderPage() {
   document.getElementById('pageContent').innerHTML = renderer();
   drawDashboardChart();
   if (state.page === 'reports') drawReportChart();
+  if (state.page === 'fees') filterFees();
 }
 function pageHeader(title, description, actions = '') {
   return `<div class="page-title-row"><div><h2>${title}</h2><p>${description}</p></div><div class="action-row">${actions}</div></div>`;
@@ -554,8 +577,8 @@ function renderSettings() {
    <div class="panel setting-section"><h3>ආයතන තොරතුරු</h3><form id="settingsForm"><div class="settings-grid">
     ${settingField('instituteName','ආයතනයේ නම',s.instituteName||'')}${settingField('address','ලිපිනය',s.address||'')}${settingField('phone','දුරකථන අංකය',s.phone||'')}${settingField('whatsapp','WhatsApp අංකය',s.whatsapp||'')}${settingField('currency','මුදල් ඒකකය (උදා: LKR)',s.currency||'LKR')}${settingField('defaultTeacherShare','පෙරනිමි ගුරු ප්‍රතිශතය (%)',s.defaultTeacherShare||'25','number')}
     </div><div class="action-row" style="margin-top:16px"><button class="btn btn-primary" type="submit">සැකසුම් සුරකින්න</button><button class="btn btn-outline" type="button" data-action="test-api">Connection Test</button></div></form></div>
-   <div class="panel setting-section"><h3>Staff / User Accounts</h3><p class="muted" style="font-size:10px;margin-top:-8px">Staff ගිණුම්වලට ශිෂ්‍ය, ගාස්තු, පැමිණීම සහ සම්මන්ත්‍රණ ලියාපදිංචි කාර්යයන් ලබාදේ.</p><form id="userForm"><div class="field-grid"><div class="field"><label>Google Email</label><input name="username" type="email" required placeholder="teacher@gmail.com"></div><div class="field"><label>Display Name</label><input name="displayName" required placeholder="Staff member"></div><div class="field"><label>Role</label><select name="role"><option value="staff">Staff</option><option value="admin">Admin</option></select></div></div><div class="action-row" style="margin-top:14px"><button class="btn btn-primary" type="submit">＋ User ගිණුම සාදන්න</button></div></form>
-    <div class="table-wrap" style="margin-top:17px"><table><thead><tr><th>Google Email</th><th>Display Name</th><th>Role</th><th>Created</th></tr></thead><tbody>${users.map(u=>`<tr><td><strong>${esc(u.username)}</strong></td><td>${esc(u.displayName)}</td><td><span class="badge ${u.role==='admin'?'badge-warning':'badge-neutral'}">${esc(u.role)}</span></td><td>${fmtDate(String(u.createdAt||'').slice(0,10))}</td></tr>`).join('')}</tbody></table></div>
+   <div class="panel setting-section"><h3>Staff / User Accounts</h3><p class="muted" style="font-size:10px;margin-top:-8px">Staff ගිණුම්වලට ශිෂ්‍ය, ගාස්තු, පැමිණීම සහ සම්මන්ත්‍රණ ලියාපදිංචි කාර්යයන් ලබාදේ.</p><form id="userForm"><div class="field-grid"><div class="field"><label>Username</label><input name="username" required pattern="[A-Za-z0-9._\-]{3,30}" autocapitalize="none" autocomplete="off" placeholder="teacher1"><span class="field-hint">අකුරු / ඉලක්කම් / . _ - (3–30)</span></div><div class="field"><label>Display Name</label><input name="displayName" required placeholder="Staff member"></div><div class="field"><label>Password</label><input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="අවම අකුරු 8"></div><div class="field"><label>Role</label><select name="role"><option value="staff">Staff</option><option value="admin">Admin</option></select></div></div><div class="action-row" style="margin-top:14px"><button class="btn btn-primary" type="submit">＋ User ගිණුම සාදන්න</button></div></form>
+    <div class="table-wrap" style="margin-top:17px"><table><thead><tr><th>Username</th><th>Display Name</th><th>Role</th><th>තත්ත්වය</th><th>Created</th><th></th></tr></thead><tbody>${users.map(u=>{const on=String(u.active).toLowerCase()==='true';const me=String(u.id)===String(currentUser()?.id);return `<tr><td><strong>${esc(u.username)}</strong></td><td>${esc(u.displayName)}</td><td><span class="badge ${u.role==='admin'?'badge-warning':'badge-neutral'}">${esc(u.role)}</span></td><td><span class="badge ${on?'badge-success':'badge-danger'}">${on?'Active':'Disabled'}</span></td><td>${fmtDate(String(u.createdAt||'').slice(0,10))}</td><td>${me?'<small class="muted">ඔබ</small>':`<div class="table-actions" style="width:auto"><button class="btn btn-light btn-sm" style="width:auto;height:auto" data-action="user-reset" data-id="${esc(u.id)}">Password Reset</button><button class="btn btn-outline btn-sm" style="width:auto;height:auto" data-action="user-toggle" data-id="${esc(u.id)}" data-active="${on?'false':'true'}">${on?'Disable':'Enable'}</button></div>`}</td></tr>`;}).join('')}</tbody></table></div>
    </div>
 
    <div class="panel setting-section"><h3>Local Data / Backup</h3><p class="muted" style="font-size:10px">මෙම browser එකේ තාවකාලික offline cache එකක් තබාගනී. Google Sheet එක ප්‍රධාන දත්ත ගබඩාවයි. නිතර Backup JSON ලබාගෙන තබාගන්න.</p><div class="action-row"><button class="btn btn-outline" data-action="export-backup">Backup Download</button><button class="btn btn-light" data-action="sync-now">දැන් Sync කරන්න</button></div></div>`;
@@ -571,7 +594,7 @@ const FIELD_SCHEMAS = {
     {name:'whatsapp',label:'WhatsApp අංකය',type:'tel'},
     {name:'school',label:'පාසල'},
     {name:'address',label:'ලිපිනය',full:true},
-    {name:'joinedAt',label:'ලියාපදිංචි දිනය',type:'date',default:today()},
+    {name:'joinedAt',label:'ලියාපදිංචි දිනය',type:'date',default:()=>today()},
     {name:'status',label:'තත්ත්වය',type:'select',options:[['Active','Active'],['Inactive','Inactive']]},
     {name:'notes',label:'අමතර සටහන්',type:'textarea',full:true}
   ],
@@ -581,7 +604,7 @@ const FIELD_SCHEMAS = {
     {name:'whatsapp',label:'WhatsApp අංකය',type:'tel'},
     {name:'email',label:'Email',type:'email'},
     {name:'shareType',label:'ගුරු ගෙවීම් ක්‍රමය',type:'select',options:[['percentage','ආදායමෙන් ප්‍රතිශතයක්'],['fixed','ස්ථාවර මාසික මුදල']]},
-    {name:'shareValue',label:'ප්‍රතිශතය (%) / ස්ථාවර මුදල',type:'number',required:true,default:state.data.tables.settings.defaultTeacherShare||25},
+    {name:'shareValue',label:'ප්‍රතිශතය (%) / ස්ථාවර මුදල',type:'number',required:true,default:()=>state.data.tables.settings.defaultTeacherShare||25},
     {name:'status',label:'තත්ත්වය',type:'select',options:[['Active','Active'],['Inactive','Inactive']]}
   ],
   Subjects: [
@@ -602,14 +625,14 @@ const FIELD_SCHEMAS = {
     {name:'endTime',label:'අවසන් වේලාව',type:'time'},
     {name:'venue',label:'පන්ති ස්ථානය'},
     {name:'fee',label:'මාසික ගාස්තුව (රු.)',type:'number',required:true,default:0},
-    {name:'startDate',label:'ආරම්භක දිනය',type:'date',default:today()},
+    {name:'startDate',label:'ආරම්භක දිනය',type:'date',default:()=>today()},
     {name:'status',label:'තත්ත්වය',type:'select',options:[['Active','Active'],['Inactive','Inactive']]}
   ],
   Seminars: [
     {name:'title',label:'සම්මන්ත්‍රණයේ නම',required:true,full:true},
     {name:'subjectId',label:'විෂයය',type:'select',options:()=>[['','— තෝරන්න —'],...active(records('Subjects')).map(s=>[s.id,s.name])]},
     {name:'teacherId',label:'දේශකයා',type:'select',options:()=>[['','— තෝරන්න —'],...active(records('Teachers')).map(t=>[t.id,t.name])]},
-    {name:'date',label:'දිනය',type:'date',default:today()},
+    {name:'date',label:'දිනය',type:'date',default:()=>today()},
     {name:'startTime',label:'ආරම්භක වේලාව',type:'time'},
     {name:'endTime',label:'අවසන් වේලාව',type:'time'},
     {name:'venue',label:'ස්ථානය'},
@@ -622,9 +645,9 @@ const FIELD_SCHEMAS = {
     {name:'studentId',label:'ශිෂ්‍යයා',type:'select',required:true,options:()=>active(records('Students')).map(s=>[s.id,`${s.name} (${s.id})`]),full:true},
     {name:'classId',label:'පන්තිය (Class fee)',type:'select',options:()=>[['','— පන්ති ගාස්තුවක් නොවේ —'],...active(records('Classes')).map(c=>[c.id,`${c.className} — ${nameOf('Subjects',c.subjectId)}`])],full:true},
     {name:'seminarId',label:'සම්මන්ත්‍රණය (Seminar fee)',type:'select',options:()=>[['','— සම්මන්ත්‍රණ ගාස්තුවක් නොවේ —'],...active(records('Seminars')).map(s=>[s.id,s.title])],full:true},
-    {name:'month',label:'අදාළ මාසය',type:'month',required:true,default:monthNow()},
+    {name:'month',label:'අදාළ මාසය',type:'month',required:true,default:()=>monthNow()},
     {name:'amount',label:'ලැබුණු මුදල (රු.)',type:'number',required:true,default:0},
-    {name:'paidAt',label:'ගෙවූ දිනය',type:'date',required:true,default:today()},
+    {name:'paidAt',label:'ගෙවූ දිනය',type:'date',required:true,default:()=>today()},
     {name:'method',label:'ගෙවීමේ ක්‍රමය',type:'select',options:[['Cash','මුදල්'],['Bank','බැංකු'],['Online','Online Transfer'],['Other','වෙනත්']]},
     {name:'receiptNo',label:'රිසිට්පත් අංකය'},
     {name:'note',label:'සටහන',type:'textarea',full:true}
@@ -632,7 +655,8 @@ const FIELD_SCHEMAS = {
 };
 
 function fieldHtml(spec, value) {
-  const v=value ?? spec.default ?? '';
+  const def=typeof spec.default==='function'?spec.default():spec.default;
+  const v=value ?? def ?? '';
   const cls=spec.full?'field full':'field';
   const required=spec.required?'required':'';
   if(spec.type==='select') {
@@ -655,12 +679,13 @@ function openRecordModal(table,id='') {
     e.preventDefault(); const button=form.querySelector('[type=submit]'); button.disabled=true;
     const data=Object.fromEntries(new FormData(form).entries());
     const newRecord={...(record||{}),...data,id:record?.id||uid(prefix),status:data.status||record?.status||'Active'};
+    if(table==='Payments'&&!String(newRecord.receiptNo||'').trim())newRecord.receiptNo=newReceiptNo();
     try {
       if(table==='Students'&&!data.name.trim()) throw new Error('ශිෂ්‍යයාගේ නම ඇතුළත් කරන්න.');
       if(table==='Payments'&&Number(data.amount)<=0) throw new Error('ගෙවූ මුදල 0 ට වැඩි විය යුතුය.');
       if(table==='Payments'&&!data.classId&&!data.seminarId) throw new Error('පන්තියක් හෝ සම්මන්ත්‍රණයක් තෝරන්න.');
-      await saveRecord(table,newRecord,{success:table==='Payments'?'ගෙවීම සටහන් කළා.':'දත්ත සුරැකිණි.'});
-      closeModal();
+      const ok=await saveRecord(table,newRecord,{success:table==='Payments'?'ගෙවීම සටහන් කළා.':'දත්ත සුරැකිණි.'});
+      if(ok!==false)closeModal(); else button.disabled=false;
     } catch(err) { document.getElementById('modalError').textContent=err.message; button.disabled=false; }
   });
   if(table==='Payments') {
@@ -671,6 +696,7 @@ function openRecordModal(table,id='') {
     if(record?.studentId) studentSelect.value=record.studentId;
   }
 }
+function newReceiptNo(){return 'RCP-'+today().replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();}
 function showModal(title,body) {
   document.getElementById('modalRoot').innerHTML=`<div class="modal-backdrop" data-action="backdrop"><div class="modal-card"><div class="modal-head"><h3>${esc(title)}</h3><button class="modal-close" type="button" data-action="close-modal">✕</button></div><div class="modal-body">${body}</div></div></div>`;
 }
@@ -687,12 +713,14 @@ function openSeminarRegisterModal(seminarId) {
   const regs=records('SeminarRegistrations').filter(r=>r.seminarId===seminarId).map(r=>r.studentId);
   const available=active(records('Students')).filter(st=>!regs.includes(st.id));
   showModal('සම්මන්ත්‍රණ නව ශිෂ්‍ය ලියාපදිංචිය',`<form id="seminarRegForm"><div class="field"><label>සම්මන්ත්‍රණය</label><input readonly value="${esc(s.title)}"></div><div class="field" style="margin-top:13px"><label>ශිෂ්‍යයා</label><select name="studentId" required>${available.map(st=>`<option value="${esc(st.id)}">${esc(st.name)} — ${esc(st.id)}</option>`).join('')}</select></div><div class="field-grid" style="margin-top:13px"><div class="field"><label>ලියාපදිංචි ගාස්තුව ගෙවා තිබේද?</label><select name="feePaid"><option value="No">නැත</option><option value="Yes">ඔව්</option></select></div><div class="field"><label>ගෙවූ මුදල (රු.)</label><input name="amount" type="number" min="0" step="0.01" value="${esc(s.fee||0)}"></div><div class="field"><label>ගෙවීමේ ක්‍රමය</label><select name="method"><option value="Cash">මුදල්</option><option value="Bank">බැංකු</option><option value="Online">Online Transfer</option></select></div><div class="field"><label>රිසිට්පත් අංකය</label><input name="receiptNo" placeholder="Optional"></div></div>${available.length?'':'<p class="form-error">ලියාපදිංචි කළ හැකි ශිෂ්‍යයන් නැත. පළමුව ශිෂ්‍යයෙක් ඇතුළත් කරන්න.</p>'}<div class="modal-foot"><button type="button" class="btn btn-light" data-action="close-modal">අවලංගු</button><button type="submit" class="btn btn-primary" ${available.length?'':'disabled'}>ලියාපදිංචි කරන්න</button></div></form>`);
-  document.getElementById('seminarRegForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const studentId=f.get('studentId');let paymentId='';if(f.get('feePaid')==='Yes'){const amount=Number(f.get('amount')||s.fee||0);if(amount<=0){toast('ගෙවූ මුදල ඇතුළත් කරන්න.','error');return;}paymentId=uid('PAY');await saveRecord('Payments',{id:paymentId,studentId,classId:'',seminarId,month:monthNow(),amount,paidAt:today(),method:f.get('method'),receiptNo:f.get('receiptNo'),note:'Seminar registration fee'});}await saveRecord('SeminarRegistrations',{id:uid('SRG'),seminarId,studentId,registeredAt:today(),feePaid:f.get('feePaid'),paymentId,status:'Active'});closeModal();});
+  document.getElementById('seminarRegForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const studentId=f.get('studentId');let paymentId='';if(f.get('feePaid')==='Yes'){const amount=Number(f.get('amount')||s.fee||0);if(amount<=0){toast('ගෙවූ මුදල ඇතුළත් කරන්න.','error');return;}paymentId=uid('PAY');const ok=await saveRecord('Payments',{id:paymentId,studentId,classId:'',seminarId,month:monthNow(),amount,paidAt:today(),method:f.get('method'),receiptNo:f.get('receiptNo')||newReceiptNo(),note:'Seminar registration fee'});if(ok===false)return;}await saveRecord('SeminarRegistrations',{id:uid('SRG'),seminarId,studentId,registeredAt:today(),feePaid:f.get('feePaid'),paymentId,status:'Active'});closeModal();});
 }
 
 function openWhatsApp(number, message) {
   let digits=String(number||'').replace(/\D/g,'');
-  if(digits.startsWith('0'))digits='94'+digits.slice(1);
+  if(digits.startsWith('00'))digits=digits.slice(2);
+  else if(digits.startsWith('0'))digits='94'+digits.slice(1);
+  else if(digits.length===9)digits='94'+digits;
   if(!digits || digits.length<10){toast('WhatsApp අංකය ඇතුළත් කර නැත හෝ වැරදියි.','error');return;}
   const url=`https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
   window.open(url,'_blank','noopener');
@@ -728,7 +756,8 @@ function exportPaymentsCsv() {
   const rows=monthPayments(month);
   const header=['Receipt No','Student','Student ID','Class','Month','Paid Date','Amount','Method'];
   const body=rows.map(p=>[p.receiptNo||p.id,nameOf('Students',p.studentId),p.studentId,classLabel(p.classId,p.seminarId),p.month,p.paidAt,p.amount,p.method]);
-  const csv=[header,...body].map(row=>row.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return `"${t.replace(/"/g,'""')}"`;};
+  const csv=[header,...body].map(row=>row.map(cell).join(',')).join('\r\n');
   downloadFile(`class-fees-${month}.csv`,'\ufeff'+csv,'text/csv;charset=utf-8');
 }
 async function saveAttendanceBatch(classId,date) {
@@ -749,7 +778,11 @@ async function saveAttendanceBatch(classId,date) {
   const job={action:'saveAttendanceBatch',records:recordsToSave,token:state.session?.token};
   if(!navigator.onLine){state.queue.push(job);writeStore(STORE.queue,state.queue);updateSyncBanner();toast('පැමිණීම Offline ලෙස සුරැකිණි.','success');return;}
   try{await postApi(job);await refreshData(true);renderPage();toast('පැමිණීම සාර්ථකව සුරැකිණි.','success');}
-  catch(err){state.queue.push(job);writeStore(STORE.queue,state.queue);updateSyncBanner();toast(`Local save කළා. Sync අවශ්‍යයි: ${err.message}`);}
+  catch(err){
+    if(isSessionError(err)){queueJob(job);handleSessionExpired();return;}
+    if(err.network){queueJob(job);toast(`Local save කළා. Sync අවශ්‍යයි: ${err.message}`);return;}
+    await rollbackFromServer();toast(err.message,'error');
+  }
 }
 
 function handlePageClick(event) {
@@ -783,8 +816,34 @@ function handlePageClick(event) {
     }
     case 'save-attendance': saveAttendanceBatch(button.dataset.class,button.dataset.date); break;
     case 'print-attendance': window.print();break;
+    case 'user-toggle': toggleUser(id,button.dataset.active==='true'); break;
+    case 'user-reset': resetUserPassword(id); break;
     case 'backdrop': if(event.target===button)closeModal();break;
   }
+}
+async function toggleUser(id,makeActive){
+  const u=(state.data.tables.users||[]).find(x=>String(x.id)===String(id));
+  if(!confirm(`${u?.username||''} ගිණුම ${makeActive?'Enable':'Disable'} කරන්නද?`))return;
+  try{await postApi({action:'setUserActive',token:state.session.token,id,active:makeActive});await refreshData(true);renderPage();toast('ගිණුම යාවත්කාලීන කළා.','success');}catch(err){apiFail(err);}
+}
+async function resetUserPassword(id){
+  const u=(state.data.tables.users||[]).find(x=>String(x.id)===String(id));
+  const pw=prompt(`${u?.username||''} සඳහා අලුත් Password එකක් ඇතුළත් කරන්න (අවම අකුරු 8):`);
+  if(pw===null)return;
+  if(pw.length<8){toast('Password එකට අවම අකුරු 8ක් අවශ්‍යයි.','error');return;}
+  try{await postApi({action:'resetUserPassword',token:state.session.token,id,password:pw});toast('Password යළි සකස් කළා. පරණ sessions ඉවත් විය.','success');}catch(err){apiFail(err);}
+}
+function openPasswordModal(){
+  if(!currentUser())return;
+  showModal('Password වෙනස් කරන්න',`<form id="passwordForm"><div class="field-grid"><div class="field full"><label>දැනට ඇති Password</label><input name="oldPassword" type="password" autocomplete="current-password" required></div><div class="field"><label>අලුත් Password (අවම අකුරු 8)</label><input name="newPassword" type="password" minlength="8" autocomplete="new-password" required></div><div class="field"><label>නැවත ඇතුළත් කරන්න</label><input name="confirmPassword" type="password" minlength="8" autocomplete="new-password" required></div></div><p id="modalError" class="form-error"></p><div class="modal-foot"><button type="button" class="btn btn-light" data-action="close-modal">අවලංගු</button><button type="submit" class="btn btn-primary">වෙනස් කරන්න</button></div></form>`);
+  const form=document.getElementById('passwordForm');
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();const v=Object.fromEntries(new FormData(form).entries());const err=document.getElementById('modalError');
+    if(v.newPassword!==v.confirmPassword){err.textContent='අලුත් Password දෙක ගැළපෙන්නේ නැත.';return;}
+    const btn=form.querySelector('[type=submit]');btn.disabled=true;
+    try{await postApi({action:'changePassword',token:state.session.token,oldPassword:v.oldPassword,newPassword:v.newPassword});closeModal();toast('Password වෙනස් කළා.','success');}
+    catch(e2){if(isSessionError(e2)){handleSessionExpired();return;}err.textContent=e2.message;btn.disabled=false;}
+  });
 }
 function navigate(page) {
   if(!isAdmin()&&['teachers','subjects','classes','reports','cards','settings'].includes(page))return;
@@ -798,7 +857,8 @@ async function testApi() {
 
 // Global UI event wiring
 
-document.getElementById('loginApiUrl').addEventListener('change',initGoogleLogin);
+document.getElementById('loginForm').addEventListener('submit',submitLogin);
+document.getElementById('userChip').addEventListener('click',openPasswordModal);
 document.getElementById('offlineButton').addEventListener('click',()=>{
   if(!state.session?.user){setLoginMessage('Offline session එකක් නැත. මුලින් Online login වන්න.');return;}
   showApp();toast('Offline Mode: නව දත්ත Internet ලැබුණු පසු Sync වේ.');
@@ -821,30 +881,32 @@ function filterFees(){const month=document.getElementById('feeMonth')?.value||''
 document.getElementById('menuToggle').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('open'));
 document.getElementById('pageContent').addEventListener('submit',async e=>{
   if(e.target.id==='settingsForm'){
-    e.preventDefault();const fd=new FormData(e.target);const settings=Object.fromEntries(fd.entries());
-    
-    try{await postApi({action:'saveSettings',token:state.session.token,settings});await refreshData(true);updateChrome();renderPage();toast('ආයතන සැකසුම් සුරැකිණි.','success');}catch(err){toast(err.message,'error');}
+    e.preventDefault();const settings=Object.fromEntries(new FormData(e.target).entries());
+    try{await postApi({action:'saveSettings',token:state.session.token,settings});await refreshData(true);updateChrome();renderPage();toast('ආයතන සැකසුම් සුරැකිණි.','success');}catch(err){apiFail(err);}
   }
   if(e.target.id==='userForm'){
     e.preventDefault();const values=Object.fromEntries(new FormData(e.target).entries());
-    try{await postApi({action:'createUser',token:state.session.token,...values});await refreshData(true);renderPage();toast('User ගිණුම සාර්ථකව සාදන ලදී.','success');}catch(err){toast(err.message,'error');}
-  }
-  if(e.target.id==='passwordForm'){
-    e.preventDefault();const values=Object.fromEntries(new FormData(e.target).entries());
-    try{await postApi({action:'changePassword',token:state.session.token,...values});e.target.reset();toast('Password වෙනස් කළා.','success');}catch(err){toast(err.message,'error');}
+    try{await postApi({action:'createUser',token:state.session.token,...values});await refreshData(true);renderPage();toast('User ගිණුම සාර්ථකව සාදන ලදී.','success');}catch(err){apiFail(err);}
   }
 });
-window.addEventListener('online',()=>{state.online=true;updateChrome();if(document.getElementById('loginView').classList.contains('hidden')===false)document.getElementById('offlineButton').classList.add('hidden');if(state.session?.token)syncQueue();});
+window.addEventListener('online',()=>{state.online=true;updateChrome();if(document.getElementById('loginView').classList.contains('hidden')===false)document.getElementById('offlineButton').classList.add('hidden');if(state.session?.token)syncQueue().then(()=>refreshData(true)).then(()=>{if(!document.querySelector('#modalRoot .modal-backdrop')&&state.page!=='attendance')renderPage();}).catch(()=>{});});
 window.addEventListener('offline',()=>{state.online=false;updateChrome();if(state.session?.user&&document.getElementById('loginView').classList.contains('hidden')===false)document.getElementById('offlineButton').classList.remove('hidden');toast('Offline mode: දත්ත device එකේ තාවකාලිකව සුරැකේ.');});
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();state.installPrompt=event;document.getElementById('installButton').classList.remove('hidden');});
 document.getElementById('installButton').addEventListener('click',async()=>{if(!state.installPrompt)return;state.installPrompt.prompt();await state.installPrompt.userChoice;state.installPrompt=null;document.getElementById('installButton').classList.add('hidden');});
 
 // Start screen and service worker
 if ('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker registration failed',err)));
-document.getElementById('loginApiUrl').value=apiUrl();
-if(!state.session?.user)initGoogleLogin();
-if(state.session?.user&&!navigator.onLine)document.getElementById('offlineButton').classList.remove('hidden');
-updateSyncBanner();
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible'||!state.session?.token||!navigator.onLine||Date.now()-lastRefreshAt<60000)return;
+  lastRefreshAt=Date.now();
+  syncQueue().then(()=>refreshData(true)).then(()=>{if(!document.querySelector('#modalRoot .modal-backdrop')&&state.page!=='attendance')renderPage();}).catch(()=>{});
+});
+if(state.session?.user&&state.session?.token){
+  showApp();
+  if(navigator.onLine)refreshData(false).catch(err=>{if(!isSessionError(err))toast(err.message,'error');});
+}else{
+  state.session=null;checkServer();
+}
 
   </script>
 </body>
