@@ -181,47 +181,22 @@ function setLoginMessage(message, type = '') {
 }
 function apiUrl() { return String(state.config.apiUrl || '').trim(); }
 
-// POST is transported through a hidden iframe so the browser can receive the
-// Apps Script HtmlService postMessage response without enabling public CORS.
+// All API calls travel over the same script-tag (JSONP) channel that the "ping" check uses,
+// so they do not depend on iframe/postMessage behaviour. Large attendance batches are split into small chunks.
 function postApi(payload) {
-  return new Promise((resolve, reject) => {
-    if (!apiUrl()) return reject(new Error('Google Apps Script URL එක ඇතුළත් කරන්න.'));
-    if (!navigator.onLine) return reject(new Error('Internet connection is unavailable.'));
-    const requestId = `r${Date.now()}${Math.random().toString(36).slice(2,9)}`;
-    const timeout = setTimeout(() => {
-      pendingRequests.delete(requestId);
-      reject(new Error('Server response timed out. Apps Script හි අලුත් Code.gs version එක Deploy කර තිබේද, Web App access = Anyone ද, URL එක /exec ද යන්න පරීක්ෂා කරන්න.'));
-    }, 20000);
-    pendingRequests.set(requestId, result => {
-      clearTimeout(timeout);
-      if (result?.ok) resolve(result);
-      else reject(new Error(result?.error || 'Server request failed.'));
-    });
-    const form = document.createElement('form');
-    form.method = 'POST'; form.action = apiUrl(); form.target = 'gasTransport'; form.style.display = 'none';
-    const fields = { requestId, payload: JSON.stringify(payload) };
-    Object.entries(fields).forEach(([name, value]) => {
-      const input = document.createElement('input'); input.type = 'hidden'; input.name = name; input.value = value; form.appendChild(input);
-    });
-    document.body.appendChild(form);
-    form.submit();
-    setTimeout(() => form.remove(), 3000);
-  });
+  if (!apiUrl()) return Promise.reject(new Error('Google Apps Script URL එක ඇතුළත් කරන්න.'));
+  if (!navigator.onLine) return Promise.reject(new Error('Internet connection is unavailable.'));
+  if (payload.action === 'saveAttendanceBatch' && (payload.records || []).length > 6) {
+    return (async () => {
+      let last = { ok: true };
+      for (let i = 0; i < payload.records.length; i += 6) {
+        last = await postApi({ ...payload, records: payload.records.slice(i, i + 6) });
+      }
+      return last;
+    })();
+  }
+  return getApi('api', { payload: JSON.stringify(payload) });
 }
-window.addEventListener('message', event => {
-  // Apps Script may serve HtmlService from a nested googleusercontent frame.
-  // In that case event.source is not the original iframe WindowProxy, so match
-  // the one-time requestId and the Google Apps Script response origin instead.
-  let host = '';
-  try { host = new URL(event.origin).hostname; } catch { return; }
-  const trustedGoogleOrigin = host === 'script.google.com' ||
-    host === 'script.googleusercontent.com' || host.endsWith('.googleusercontent.com');
-  if (!trustedGoogleOrigin) return;
-  const message = event.data;
-  if (!message || message.channel !== 'CLASS_MANAGER_API' || !message.requestId) return;
-  const resolve = pendingRequests.get(message.requestId);
-  if (resolve) { pendingRequests.delete(message.requestId); resolve(message.result); }
-});
 
 function getApi(action, params = {}) {
   return new Promise((resolve, reject) => {
