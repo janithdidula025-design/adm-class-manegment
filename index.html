@@ -45,10 +45,9 @@
         <h2>පද්ධතියට ඇතුළු වන්න</h2>
         <p class="muted">ඔබගේ Google ගිණුමෙන් ඇතුළු වන්න. අවසර ලත් email ලිපිනයන්ට පමණි.</p>
         <form id="loginForm" class="form-stack">
-          <label>Google Apps Script Web App URL <span class="required">*</span>
-            <input id="loginApiUrl" type="url" value="https://script.google.com/macros/s/AKfycbxcMqhOOOzrvrg5igoOEAoUGw6gD2SoWGoHn77Be8mFAzVIsGHjMBijWITgtSm0XHlT_Q/exec" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="url" required>
-          </label>
+          <input id="loginApiUrl" type="hidden">
           <div id="googleBtn" style="display:flex;justify-content:center;min-height:44px"></div>
+          <div id="loginDiag" style="font-size:11px;line-height:1.8;color:#5b6577;margin-top:6px"></div>
         </form>
         <button id="offlineButton" class="btn btn-soft btn-wide hidden" type="button">Offline Mode එකෙන් ඉදිරියට යන්න</button>
         <p id="loginMessage" class="form-message" role="status"></p>
@@ -174,7 +173,8 @@ function setLoginMessage(message, type = '') {
   el.textContent = message;
   el.style.color = type === 'success' ? 'var(--green)' : '';
 }
-function apiUrl() { return String(state.config.apiUrl || '').trim(); }
+// API URL එක code එකටම fix කර ඇත. වෙනස් කරන්න ඕන නම් ඉහළින් ඇති DEFAULT_API_URL එක වෙනස් කරන්න.
+function apiUrl() { return DEFAULT_API_URL; }
 
 // All API calls travel over the same script-tag (JSONP) channel that the "ping" check uses,
 // so they do not depend on iframe/postMessage behaviour. Large attendance batches are split into small chunks.
@@ -247,26 +247,42 @@ async function handleGoogleCredential(resp) {
     finishLogin(result);
   } catch (err) { setLoginMessage(err.message); }
 }
+function renderLoginDiag(d) {
+  const el = document.getElementById('loginDiag'); if (!el) return;
+  const row = (ok, text) => `<div>${ok === true ? '✅' : ok === false ? '❌' : '⏳'} ${text}</div>`;
+  el.innerHTML = row(d.https, 'https site එකක් (file:// වලින් Google sign-in වැඩ කරන්නේ නැහැ)') +
+    row(d.server, 'Apps Script server එක') +
+    row(d.client, 'Google Client ID (Sheet menu &gt; 2. Set Google Client ID)') +
+    row(d.gsi, 'Google sign-in script එක') +
+    `<div>🌐 මෙම site origin: <b>${esc(location.origin)}</b><br><small>මෙය Google Cloud Console &gt; Credentials &gt; Authorized JavaScript origins වල තිබිය යුතුයි.</small></div>` +
+    '<button type="button" class="btn btn-light" id="retryLogin" style="margin-top:8px">නැවත උත්සාහ කරන්න</button>';
+}
 async function initGoogleLogin() {
   const box = document.getElementById('googleBtn');
   if (!box) return;
   box.innerHTML = '';
-  if (location.protocol === 'file:') {
-    setLoginMessage('Google sign-in file:// එකෙන් වැඩ කරන්නේ නැහැ. මෙම files https hosting එකක (GitHub Pages / Netlify) දමා open කරන්න.');
+  const d = { https: location.protocol !== 'file:', server: undefined, client: undefined, gsi: undefined };
+  renderLoginDiag(d);
+  if (!d.https) {
+    setLoginMessage('Google sign-in file:// එකෙන් වැඩ කරන්නේ නැහැ. මෙම files https hosting එකක (Netlify / GitHub Pages) දමා open කරන්න.');
     return;
   }
   try {
-    state.config.apiUrl = normalizeApiUrl(document.getElementById('loginApiUrl').value);
-    writeStore(STORE.config, state.config);
+    state.config.apiUrl = normalizeApiUrl(DEFAULT_API_URL);
     setLoginMessage('සම්බන්ධතාව පරීක්ෂා කරමින්...');
-    const health = await getApi('ping');
-    if (!health.googleClientId) { setLoginMessage('Google Client ID එක තවම සකසා නැහැ. Sheet menu > ADM Class System > 2. Set Google Client ID.'); return; }
-    if (!(await waitForGoogle())) { setLoginMessage('Google sign-in script එක load වුණේ නැහැ. Internet connection එක පරීක්ෂා කරන්න.'); return; }
+    let health;
+    try { health = await getApi('ping'); d.server = true; }
+    catch (e) { d.server = false; renderLoginDiag(d); throw e; }
+    d.client = !!health.googleClientId; renderLoginDiag(d);
+    if (!d.client) { setLoginMessage('Google Client ID එක තවම සකසා නැහැ (හෝ අලුත් Code.gs version එක Deploy කර නැහැ).'); return; }
+    d.gsi = await waitForGoogle(); renderLoginDiag(d);
+    if (!d.gsi) { setLoginMessage('Google sign-in script එක load වුණේ නැහැ. Internet / ad-blocker පරීක්ෂා කරන්න.'); return; }
     google.accounts.id.initialize({ client_id: health.googleClientId, callback: handleGoogleCredential, auto_select: false });
-    google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', width: 320 });
+    google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', width: 300 });
     setLoginMessage('');
   } catch (err) { setLoginMessage(err.message); }
 }
+document.addEventListener('click', e => { if (e.target && e.target.id === 'retryLogin') initGoogleLogin(); });
 
 function normalizeData(data) {
   const tables = data?.tables || {};
@@ -537,7 +553,7 @@ function renderSettings() {
   return `${pageHeader('පද්ධති සැකසුම්','ආයතන තොරතුරු, Google Sheets සම්බන්ධතාවය සහ Staff ගිණුම්.',`<button class="btn btn-outline" data-action="export-backup">↓ Backup JSON</button>`)}
    <div class="panel setting-section"><h3>ආයතන තොරතුරු</h3><form id="settingsForm"><div class="settings-grid">
     ${settingField('instituteName','ආයතනයේ නම',s.instituteName||'')}${settingField('address','ලිපිනය',s.address||'')}${settingField('phone','දුරකථන අංකය',s.phone||'')}${settingField('whatsapp','WhatsApp අංකය',s.whatsapp||'')}${settingField('currency','මුදල් ඒකකය (උදා: LKR)',s.currency||'LKR')}${settingField('defaultTeacherShare','පෙරනිමි ගුරු ප්‍රතිශතය (%)',s.defaultTeacherShare||'25','number')}
-    </div><div class="field" style="margin-top:16px"><label>Google Apps Script Web App URL</label><input id="settingsApiUrl" type="url" value="${esc(apiUrl())}" placeholder="https://script.google.com/macros/s/.../exec"><small class="field-hint">මෙම URL එක මෙම device/browser එකේ local ලෙස සුරැකේ.</small></div><div class="action-row" style="margin-top:16px"><button class="btn btn-primary" type="submit">සැකසුම් සුරකින්න</button><button class="btn btn-outline" type="button" data-action="test-api">Connection Test</button></div></form></div>
+    </div><div class="action-row" style="margin-top:16px"><button class="btn btn-primary" type="submit">සැකසුම් සුරකින්න</button><button class="btn btn-outline" type="button" data-action="test-api">Connection Test</button></div></form></div>
    <div class="panel setting-section"><h3>Staff / User Accounts</h3><p class="muted" style="font-size:10px;margin-top:-8px">Staff ගිණුම්වලට ශිෂ්‍ය, ගාස්තු, පැමිණීම සහ සම්මන්ත්‍රණ ලියාපදිංචි කාර්යයන් ලබාදේ.</p><form id="userForm"><div class="field-grid"><div class="field"><label>Google Email</label><input name="username" type="email" required placeholder="teacher@gmail.com"></div><div class="field"><label>Display Name</label><input name="displayName" required placeholder="Staff member"></div><div class="field"><label>Role</label><select name="role"><option value="staff">Staff</option><option value="admin">Admin</option></select></div></div><div class="action-row" style="margin-top:14px"><button class="btn btn-primary" type="submit">＋ User ගිණුම සාදන්න</button></div></form>
     <div class="table-wrap" style="margin-top:17px"><table><thead><tr><th>Google Email</th><th>Display Name</th><th>Role</th><th>Created</th></tr></thead><tbody>${users.map(u=>`<tr><td><strong>${esc(u.username)}</strong></td><td>${esc(u.displayName)}</td><td><span class="badge ${u.role==='admin'?'badge-warning':'badge-neutral'}">${esc(u.role)}</span></td><td>${fmtDate(String(u.createdAt||'').slice(0,10))}</td></tr>`).join('')}</tbody></table></div>
    </div>
@@ -806,7 +822,7 @@ document.getElementById('menuToggle').addEventListener('click',()=>document.getE
 document.getElementById('pageContent').addEventListener('submit',async e=>{
   if(e.target.id==='settingsForm'){
     e.preventDefault();const fd=new FormData(e.target);const settings=Object.fromEntries(fd.entries());
-    const newUrl=document.getElementById('settingsApiUrl').value.trim();if(newUrl) {state.config.apiUrl=newUrl;writeStore(STORE.config,state.config);}
+    
     try{await postApi({action:'saveSettings',token:state.session.token,settings});await refreshData(true);updateChrome();renderPage();toast('ආයතන සැකසුම් සුරැකිණි.','success');}catch(err){toast(err.message,'error');}
   }
   if(e.target.id==='userForm'){
